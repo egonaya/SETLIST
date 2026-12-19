@@ -274,6 +274,7 @@ body.big .nx b{font-size:17px}
 .tools button[data-l]::after{content:attr(data-l);font:600 10px/1 Archivo,sans-serif;letter-spacing:-.01em;white-space:nowrap;opacity:.85}
 .tools #more{font-size:20px;line-height:1;margin-left:0!important;width:100%!important}
 .tools button[data-l]::after{font-size:9.5px;letter-spacing:-.02em}
+.imp .big{min-height:52px;border-radius:12px;border:0;background:var(--red);color:#fff;font:800 17px Archivo,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -323,7 +324,7 @@ body.big .nx b{font-size:17px}
 <button id="tbbig" class="ic tg" type="button" data-l="Letra" aria-pressed="false" aria-label="Letra grande" title="Letra grande"><span class="aa">Aa</span></button>
 <button id="more" class="more" type="button" data-l="Más" aria-expanded="false" aria-controls="menu" aria-label="Más opciones">⋯</button>
 </div>
-<div class="menu imp" id="imppanel" hidden><b class="ph">Importar listas</b><textarea id="imptxt" rows="3" placeholder="Mantén pulsado aquí › Pegar" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><div class="r2"><button type="button" id="impgo" class="go">Importar</button><label class="filebtn">Desde archivo<input type="file" id="impfile" accept=".txt,.json,text/plain,application/json,public.plain-text,public.json"></label></div><p class="note" id="impmsg" role="status"></p></div>
+<div class="menu imp" id="imppanel" hidden><b class="ph">Importar listas</b><textarea id="imptxt" rows="3" placeholder="Mantén pulsado aquí › Pegar" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" id="imppaste" class="go big">Pegar e importar</button><div class="r2"><button type="button" id="impgo">Importar texto</button><label class="filebtn">Desde archivo<input type="file" id="impfile" accept=".txt,.json,text/plain,application/json,public.plain-text,public.json"></label></div><p class="note" id="impmsg" role="status"></p></div>
 <div class="menu imp" id="exppanel" hidden><b class="ph">Exportar listas</b><div class="r2"><button type="button" id="expcopy" class="go">Copiar</button><button type="button" id="expsave">Guardar archivo</button></div><textarea id="exptxt" rows="3" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Listas exportadas"></textarea><p class="note" id="expmsg" role="status"></p></div>
 <div class="menu" id="menu" hidden>
 <label hidden><input type="checkbox" id="hide"> Ocultar pinchados</label>
@@ -364,7 +365,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 16:14';
+const IS_PWA=true,BUILD_AT='19/12 16:15';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const VN=v=>String(v||'').toLowerCase().replace(/&/g,'and').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(r[j]+1,q[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=q}return r[b.length]}
@@ -523,9 +524,12 @@ $('wake').checked=wantWake();
 $('bigf').checked=!!lsGet('big',false);document.body.classList.toggle('big',$('bigf').checked);
 $('bigf').addEventListener('change',e=>{lsSet('big',e.target.checked);document.body.classList.toggle('big',e.target.checked)});
 $('sendbtn').innerHTML=IC.exp;$('sendbtn').title='Exportar';$('sendbtn').setAttribute('aria-label','Exportar listas');$('impbtn').innerHTML=IC.imp;
-function impDone(txt){const m=$('impmsg');try{doImport(txt);const r=$('mstatus').textContent||'Listas importadas';$('imptxt').value='';$('imppanel').hidden=true;m.textContent='';toast(r,true,3000)}
+function impDone(txt){const m=$('impmsg');try{doImport(txt);const r=$('mstatus').textContent||'Listas importadas';$('imptxt').value='';m.textContent='✓ '+r;$('imppanel').hidden=false;$('imppanel').scrollIntoView({block:'nearest'});toast(r,true,3000)}
   catch(err){m.textContent=err&&err.message&&/^(Eso|Falta)/.test(err.message)?err.message:'No se ha podido importar: '+(err&&err.message||err)}}
 $('imptxt').addEventListener('input',e=>{const t=e.target.value;if(t.length>40&&/^\s*\{/.test(t)&&/\}\s*$/.test(t))impDone(t)});
+$('imppaste').addEventListener('click',async()=>{const m=$('impmsg');let t='';
+  try{t=await navigator.clipboard.readText()}catch(e){m.textContent='El iPhone no ha dejado leer lo copiado. Si sale «Pegar», tócalo (no «No permitir»). Si no, mantén pulsado el cuadro de abajo › Pegar.';$('imptxt').focus();return}
+  if(!t.trim()){m.textContent='No hay nada copiado. En la otra app toca Exportar › Copiar.';return}impDone(t)});
 $('impgo').addEventListener('click',()=>{const t=$('imptxt').value;if(!t.trim()){$('impmsg').textContent='Primero pega aquí las listas copiadas en la otra app.';$('imptxt').focus();return}impDone(t)});
 $('impfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>impDone(String(rd.result));rd.onerror=()=>{$('impmsg').textContent='No he podido leer el archivo.'};rd.readAsText(f);e.target.value=''});
 function openPanel(which){const ip=$('imppanel'),ep=$('exppanel'),p=which==='imp'?ip:ep,o=which==='imp'?ep:ip;o.hidden=true;menu(false);
@@ -534,7 +538,7 @@ function openPanel(which){const ip=$('imppanel'),ep=$('exppanel'),p=which==='imp
   p.scrollIntoView({block:'nearest'})}
 $('sendbtn').addEventListener('click',()=>openPanel('exp'));$('impbtn').addEventListener('click',()=>openPanel('imp'));
 $('expcopy').addEventListener('click',()=>{const ta=$('exptxt'),txt=dump();ta.value=txt;const m=$('expmsg');
-  const done=ok=>{if(ok){m.textContent='Copiadas. Abre la otra app › Importar › Pegar.';toast('Listas copiadas',true,2500)}else{ta.focus();ta.setSelectionRange(0,txt.length);m.textContent='Mantén pulsado el texto de abajo › Seleccionar todo › Copiar.'}};
+  const done=ok=>{if(ok){m.textContent='Copiadas. En la otra app: Importar › Pegar e importar.';toast('Listas copiadas',true,2500)}else{ta.focus();ta.setSelectionRange(0,txt.length);m.textContent='Mantén pulsado el texto de abajo › Seleccionar todo › Copiar.'}};
   let p=null;try{p=navigator.clipboard&&navigator.clipboard.writeText(txt)}catch(e){}
   if(p)p.then(()=>done(true),()=>done(copyOld(ta,txt)));else done(copyOld(ta,txt))});
 function copyOld(ta,txt){try{ta.removeAttribute('inputmode');ta.focus();ta.setSelectionRange(0,txt.length);const ok=document.execCommand('copy');ta.setAttribute('inputmode','none');ta.blur();return ok}catch(e){return false}}
