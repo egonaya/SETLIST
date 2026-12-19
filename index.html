@@ -362,7 +362,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 21:45',APP_VER='5.7';
+const IS_PWA=true,BUILD_AT='19/12 21:46',APP_VER='5.7';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const VN=v=>String(v||'').toLowerCase().replace(/&/g,'and').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(r[j]+1,q[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=q}return r[b.length]}
@@ -668,12 +668,22 @@ $('gcancel').addEventListener('click',()=>{if(ctl)ctl.abort();show(null)});
 const isSingle=f=>/(^|,\s*)(7"|Single|EP)\b|7"/i.test(f)&&!/LP/.test(f);
 const artK=a=>{const x=String(a||'').toLowerCase().replace(/^(the|los|las|el|la)\s+/,'').replace(/[^a-z0-9]+/g,'');return /^various|^varios/.test(x)?'':x};
 const clash=(x,y)=>x.c===y.c||(artK(x.a)&&artK(x.a)===artK(y.a));
-function fixConsecutive(tr){
-  for(let i=1;i<tr.length;i++){if(!clash(tr[i],tr[i-1]))continue;
-    let j=i+1;while(j<tr.length&&(clash(tr[j],tr[i-1])||clash(tr[j],tr[i])))j++;
-    if(j<tr.length){const x=tr[j];tr.splice(j,1);tr.splice(i,0,x)}else{tr.splice(i,1);i--}}
-  for(let i=1;i<tr.length;i++)if(clash(tr[i],tr[i-1])){tr.splice(i,1);i--}
-  return tr}
+/* Reparte los temas para que el mismo artista quede lo más separado posible (hasta 4 temas entre medias) y nunca vaya seguido el mismo disco */
+function spread(tr){
+  const key=t=>/^various/i.test(String(t.a||''))?'#'+t.c:String(t.a||t.c).toLowerCase().replace(/[^a-z0-9]+/g,'');
+  const left={};tr.forEach(t=>{const k=key(t);left[k]=(left[k]||0)+1});
+  const mx=Math.max(1,...Object.values(left));
+  const G=Math.max(1,Math.min(5,Math.floor(tr.length/mx)));
+  const rest=tr.slice(),out=[];
+  while(rest.length){let pick=-1;
+    for(let g=G;g>=1&&pick<0;g--){
+      const recent=new Set((g>1?out.slice(-(g-1)):[]).map(key)),last=out[out.length-1];
+      const ok=t=>!(last&&last.c===t.c)&&!recent.has(key(t));
+      let bs=-1e9;
+      for(let i=0;i<rest.length;i++){const t=rest[i];if(!ok(t))continue;const sc=left[key(t)]-i*0.15;if(sc>bs){bs=sc;pick=i}}}
+    if(pick<0){rest.shift();continue}
+    const t=rest.splice(pick,1)[0];left[key(t)]--;out.push(t)}
+  return out}
 function regenList(l){
   const all=l.blocks.flatMap(b=>b.tracks),M=byId(),k={},info={};
   for(const t of all){k[t.c]=(k[t.c]||0)+1;info[t.c]=info[t.c]||{a:t.a,d:t.d,own:[]};info[t.c].own.push([t.p,t.t])}
@@ -681,7 +691,7 @@ function regenList(l){
   for(const c in k){const tk=TRK[c]&&(TRK[c].tr||[]).length?TRK[c].tr:info[c].own,r=M[c];
     const pick=tk.slice().sort(()=>Math.random()-.5).slice(0,k[c]);
     for(const x of pick)pool.push({c,a:r?r[1]:info[c].a,d:r?r[2]:info[c].d,t:x[1],p:x[0],o:''})}
-  let best=null;for(let n=0;n<40;n++){const tr=fixConsecutive(pool.slice().sort(()=>Math.random()-.5));if(!best||tr.length>best.length)best=tr;if(best.length===pool.length)break}
+  const nb=tr=>{let k=0;for(let i=1;i<tr.length;i++)if(clash(tr[i],tr[i-1]))k++;return k};let best=null,bs=1e9;for(let n=0;n<40;n++){const tr=spread(pool.slice().sort(()=>Math.random()-.5));const sc=nb(tr)*100+(pool.length-tr.length);if(sc<bs){bs=sc;best=tr}if(!bs)break}
   best.forEach((t,i)=>t.n=i+1);
   const bl=[];let q=0;for(const b of l.blocks){const ch=best.slice(q,q+b.tracks.length);q+=b.tracks.length;if(ch.length)bl.push({name:b.name,time:'',desc:b.desc||'',tracks:ch})}
   if(q<best.length&&bl.length)bl[bl.length-1].tracks.push(...best.slice(q));
@@ -713,7 +723,7 @@ Discos como máximo: ${max||'sin límite'}${comp?'\nPrioriza recopilatorios y di
 
 Reglas obligatorias:
 1. Usa solo ids y temas de la lista de arriba, copiando la posición ("p") exacta del tema en ese disco. No añadas ningún tema que no aparezca debajo de su disco.
-2. Nunca pongas dos temas seguidos del mismo disco (mismo id): el DJ tiene una sola copia.
+2. Nunca pongas dos temas seguidos del mismo disco (mismo id): el DJ tiene una sola copia. Además, deja al menos 4 temas entre dos canciones del mismo artista siempre que sea posible.
 3. "p" es la posición tal como aparece en la lista (A1, B3, A…).
 4. Organiza el set en bloques (de 2 a 7) con un nombre corto, una franja orientativa contando desde el inicio ("0:00–0:30") y una frase sobre la energía de ese bloque.
 5. "o" es una nota breve de selector (máximo 8 palabras), opcional.
@@ -735,7 +745,7 @@ Responde solo con JSON con esta forma:
       flat.push({c:id,a:r[1],d:r[2],t:hit[1],p:hit[0],o:String(x.o||''),blk:b});k++}sizes.push(k)}
     if(flat.length<3)throw new Error('Claude no ha devuelto temas de tu colección. Prueba a pedirlo de otra forma.');
     const bl=(res.blocks||[]).map(b=>({name:String(b.name||'Bloque'),time:String(b.time||''),desc:String(b.desc||''),tracks:[]}));
-    flat=fixConsecutive(flat);
+    flat=spread(flat);
     let bi=0,cnt=0;flat.forEach((t,i)=>{while(bi<bl.length-1&&cnt>=sizes[bi]){bi++;cnt=0}cnt++;delete t.blk;t.n=i+1;bl[bi].tracks.push(t)});
     const name=$('gname').value.trim()||String(res.name||'Lista nueva');
     const promptTxt=[req,sty.join(', '),ene.length?'energía '+ene.join(', ').toLowerCase():'',dur+' min'].filter(Boolean).join(' · ');
@@ -766,7 +776,7 @@ function localGen(o){const s=$('gstatus');const ids=Object.keys(TRK).filter(id=>
   if(en==='Baja')pool.sort((a,b)=>a.e-b.e);else if(en==='Alta')pool.sort((a,b)=>b.e-a.e);else if(en==='Subiendo poco a poco')pool.sort((a,b)=>a.e-b.e);
   else if(en==='Arriba y abajo'){pool.sort((a,b)=>a.e-b.e);const w=[];let lo=0,hi=pool.length-1,k=0;while(lo<=hi)w.push(k++%4<2?pool[hi--]:pool[lo++]);pool=w}
   else if(en==='Media')pool.sort((a,b)=>Math.abs(a.e-2)-Math.abs(b.e-2));
-  pool=fixConsecutive(pool);
+  pool=spread(pool);
   const bl=[];const sz=10;for(let i=0;i<pool.length;i+=sz){const ch=pool.slice(i,i+sz),a=i*3.1|0,z=Math.round((i+ch.length)*3.1);bl.push({name:'Bloque '+(bl.length+1),time:fm(a).replace(/^0/,'')+'–'+fm(z).replace(/^0/,''),desc:'',tracks:ch})}
   pool.forEach((t,i)=>{t.n=i+1;delete t.e});
   const name=$('gname').value.trim()||((o.sty.join(' + ')||'Lista')+' · sin conexión');
