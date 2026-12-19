@@ -329,7 +329,6 @@ body.big .nx b{font-size:17px}
 <div class="menu imp" id="exppanel" hidden><b class="ph">Exportar listas</b><div class="r2"><button type="button" id="expcopy" class="go">Copiar</button><button type="button" id="expsave">Guardar archivo</button></div><textarea id="exptxt" rows="3" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Listas exportadas"></textarea><p class="note" id="expmsg" role="status"></p></div>
 <div class="menu" id="menu" hidden>
 <p class="note" id="wakemsg"></p>
-<button id="mgbtn" type="button">Gestionar listas</button>
 <button id="updbtn" type="button">Buscar actualización</button>
 <button id="reset" type="button" class="danger">Empezar de cero</button>
 <p class="note" id="datainfo"></p>
@@ -362,7 +361,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 21:46',APP_VER='5.7';
+const IS_PWA=true,BUILD_AT='19/12 23:18',APP_VER='5.8';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const VN=v=>String(v||'').toLowerCase().replace(/&/g,'and').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(r[j]+1,q[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=q}return r[b.length]}
@@ -410,7 +409,7 @@ function renderTabs(){
   if(!$('lmenu').hidden)renderLMenu();
 }
 function renderLMenu(){
-  $('lmenu').innerHTML=`<button type="button" class="add" data-add="1">+ Nueva lista</button>`+allLists().map(l=>{const n=l.blocks.reduce((a,b)=>a+b.tracks.length,0),d=st(l.id).done.length;return `<button type="button" data-id="${esc(l.id)}" aria-current="${l.id===cur}"><span>${esc(l.name)}</span><small>${nDiscs(l)} discos${d?` · ${d}/${n}`:''}</small></button>`}).join('');
+  $('lmenu').innerHTML=`<button type="button" class="add" data-add="1">+ Nueva lista</button>`+allLists().map(l=>{const n=l.blocks.reduce((a,b)=>a+b.tracks.length,0),d=st(l.id).done.length;return `<button type="button" data-id="${esc(l.id)}" aria-current="${l.id===cur}"><span>${esc(l.name)}</span><small>${nDiscs(l)} discos${d?` · ${d}/${n}`:''}</small></button>`}).join('')+`<button type="button" class="add" data-mg="1">Gestionar listas</button>`;
 }
 function lmenu(open){$('lmenu').hidden=!open;$('lsel').setAttribute('aria-expanded',open);if(open)renderLMenu()}
 function render(){
@@ -513,7 +512,7 @@ function menu(open){$('menu').hidden=!open;$('more').setAttribute('aria-expanded
 function select(id){cur=id;compact=false;document.body.classList.remove('compact');try{localStorage.setItem(KEY+'tab',cur)}catch(e){}hist=[];show(null);render();scrollTo(0,0)}
 
 $('lsel').addEventListener('click',()=>lmenu($('lmenu').hidden));
-$('lmenu').addEventListener('click',e=>safe(()=>{const b=e.target.closest('button');if(!b)return;lmenu(false);if(b.dataset.add){openGen();return}select(b.dataset.id)}));
+$('lmenu').addEventListener('click',e=>safe(()=>{const b=e.target.closest('button');if(!b)return;lmenu(false);if(b.dataset.add){openGen();return}if(b.dataset.mg){openManage();return}select(b.dataset.id)}));
 $('more').addEventListener('click',()=>{$('imppanel').hidden=true;$('exppanel').hidden=true;menu($('menu').hidden)});
 function setLand(){let L;const o=screen.orientation&&screen.orientation.type;if(o)L=o.startsWith('landscape');else if(typeof window.orientation==='number')L=Math.abs(window.orientation)===90;else L=innerWidth>innerHeight;
   const a=document.activeElement,ed=a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/checkbox|file|button/.test(a.type)));
@@ -580,22 +579,29 @@ $('boxbtn').addEventListener('click',()=>safe(()=>{boxView=!boxView;render()}));
 let armed=null;
 function renderManage(){
   const ls=allLists();
-  $('mlist').innerHTML=ls.map((l,i)=>`<li data-id="${esc(l.id)}"><input type="text" value="${esc(l.name)}" aria-label="Nombre de la lista" data-act="name"><span class="mmeta">${nDiscs(l)} ${nDiscs(l)===1?'disco':'discos'} · ${l.blocks.reduce((a,b)=>a+b.tracks.length,0)} temas</span><div class="mbtns"><button type="button" data-act="up" ${i?'':'disabled'} aria-label="Subir">↑</button><button type="button" data-act="down" ${i<ls.length-1?'':'disabled'} aria-label="Bajar">↓</button><button type="button" data-act="dup">Duplicar</button><button type="button" data-act="regen">Regenerar</button><button type="button" class="danger" data-act="del" ${ls.length>1?'':'disabled'}>${armed===l.id?'¿Seguro? Toca otra vez':'Borrar'}</button></div></li>`).join('');
+  $('mlist').innerHTML=ls.map((l,i)=>`<li data-id="${esc(l.id)}"><input type="text" value="${esc(l.name)}" aria-label="Nombre de la lista" data-act="name"><span class="mmeta">${nDiscs(l)} ${nDiscs(l)===1?'disco':'discos'} · ${l.blocks.reduce((a,b)=>a+b.tracks.length,0)} temas</span><div class="mbtns"><button type="button" data-act="up" ${i?'':'disabled'} aria-label="Subir">↑</button><button type="button" data-act="down" ${i<ls.length-1?'':'disabled'} aria-label="Bajar">↓</button><button type="button" data-act="dup">Duplicar</button><button type="button" data-act="regen">Regenerar</button><button type="button" data-act="mix">${armed==='mix:'+l.id?'¿Reordenar? Toca otra vez':'Reordenar'}</button><button type="button" class="danger" data-act="del" ${ls.length>1?'':'disabled'}>${armed===l.id?'¿Seguro? Toca otra vez':'Borrar'}</button></div></li>`).join('');
   $('mrestore').hidden=!META.hidden.length;
 }
 function renameList(id,v){v=v.trim();if(!v)return;const c=custom.find(l=>l.id===id);
   if(c){if(c.name===v)return;c.name=v;c.t=Date.now();saveLists();pushList(c)}else{if(META.names[id]===v)return;META.names[id]=v;saveMeta()}
   renderTabs();$('mstatus').textContent='Nombre guardado: '+v}
-$('mgbtn').addEventListener('click',()=>{armed=null;$('mstatus').textContent='';renderManage();show('manage')});
+function openManage(){armed=null;$('mstatus').textContent='';renderManage();show('manage')}
 $('mclose').addEventListener('click',()=>{show(null);render()});
 $('mlist').addEventListener('change',e=>safe(()=>{const i=e.target.closest('input[data-act=name]');if(i)renameList(i.closest('li').dataset.id,i.value)}));
 $('mlist').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();e.target.blur()}});
 $('mlist').addEventListener('click',e=>safe(()=>{const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;const id=b.closest('li').dataset.id,act=b.dataset.act;
   const ls=allLists(),i=ls.findIndex(l=>l.id===id),l=ls[i];
-  if(act!=='del')armed=null;
+  if(act!=='del'&&act!=='mix')armed=null;
   if(act==='up'||act==='down'){const o=ls.map(x=>x.id),j=act==='up'?i-1:i+1;[o[i],o[j]]=[o[j],o[i]];META.order=o;saveMeta();renderManage();renderTabs();return}
   if(act==='dup'){const c={id:'u'+Date.now().toString(36),name:'Copia de '+l.name,blocks:JSON.parse(JSON.stringify(l.blocks)),prompt:l.prompt||'',created:Date.now(),t:Date.now()};
     custom.push(c);saveLists();pushList(c);const o=allLists().map(x=>x.id).filter(x=>x!==c.id);o.splice(i+1,0,c.id);META.order=o;saveMeta();renderManage();renderTabs();$('mstatus').textContent='Copia creada: '+c.name;return}
+  if(act==='mix'){if(armed!=='mix:'+id){armed='mix:'+id;renderManage();return}armed=null;
+    const bl=mixBlocks(l);let tgt=custom.find(x=>x.id===id);
+    if(tgt){tgt.blocks=bl;tgt.t=Date.now();saveLists();pushList(tgt)}
+    else{tgt={id:'u'+Date.now().toString(36),name:l.name,blocks:bl,prompt:l.prompt||'',created:Date.now(),t:Date.now()};custom.push(tgt);saveLists();pushList(tgt);
+      const o=allLists().map(x=>x.id);o.splice(o.indexOf(id),0,tgt.id);META.order=o.filter(x=>x!==id);META.hidden.push(id);saveMeta();if(cur===id)cur=tgt.id}
+    state[tgt.id]={done:[],t:Date.now(),cues:{},dk:{}};saveLocal(tgt.id);push(tgt.id);
+    renderManage();renderTabs();$('mstatus').textContent='Lista reordenada: '+l.name;return}
   if(act==='regen'){const c=regenList(l);custom.push(c);saveLists();pushList(c);const o=allLists().map(x=>x.id).filter(x=>x!==c.id);o.splice(i+1,0,c.id);META.order=o;saveMeta();renderManage();renderTabs();$('mstatus').textContent='Lista nueva: '+c.name+' · '+c.blocks.reduce((a,b)=>a+b.tracks.length,0)+' temas de los mismos '+nDiscs(c)+' discos';return}
   if(act==='del'){if(armed!==id){armed=id;renderManage();return}armed=null;
     const c=custom.find(x=>x.id===id);if(c){c.deleted=true;c.t=Date.now();c.blocks=[];saveLists();pushList(c)}else{META.hidden.push(id);saveMeta()}
@@ -684,6 +690,10 @@ function spread(tr){
     if(pick<0){rest.shift();continue}
     const t=rest.splice(pick,1)[0];left[key(t)]--;out.push(t)}
   return out}
+function bestOrder(pool){const nb=tr=>{let k=0;for(let i=1;i<tr.length;i++)if(clash(tr[i],tr[i-1]))k++;return k};let best=null,bs=1e9;for(let n=0;n<40;n++){const tr=spread(pool.slice().sort(()=>Math.random()-.5));const sc=nb(tr)*100+(pool.length-tr.length)*1000;if(sc<bs){bs=sc;best=tr}if(!bs)break}if(best.length<pool.length){const seen=new Set(best);for(const t of pool)if(!seen.has(t))best.push(t)}return best}
+function mixBlocks(l){const pool=l.blocks.flatMap(b=>b.tracks).map(t=>({...t}));const best=bestOrder(pool);best.forEach((t,i)=>t.n=i+1);
+  const bl=[];let q=0;for(const b of l.blocks){const ch=best.slice(q,q+b.tracks.length);q+=b.tracks.length;if(ch.length)bl.push({name:b.name,time:b.time||'',desc:b.desc||'',tracks:ch})}
+  if(q<best.length&&bl.length)bl[bl.length-1].tracks.push(...best.slice(q));return bl}
 function regenList(l){
   const all=l.blocks.flatMap(b=>b.tracks),M=byId(),k={},info={};
   for(const t of all){k[t.c]=(k[t.c]||0)+1;info[t.c]=info[t.c]||{a:t.a,d:t.d,own:[]};info[t.c].own.push([t.p,t.t])}
@@ -691,8 +701,8 @@ function regenList(l){
   for(const c in k){const tk=TRK[c]&&(TRK[c].tr||[]).length?TRK[c].tr:info[c].own,r=M[c];
     const pick=tk.slice().sort(()=>Math.random()-.5).slice(0,k[c]);
     for(const x of pick)pool.push({c,a:r?r[1]:info[c].a,d:r?r[2]:info[c].d,t:x[1],p:x[0],o:''})}
-  const nb=tr=>{let k=0;for(let i=1;i<tr.length;i++)if(clash(tr[i],tr[i-1]))k++;return k};let best=null,bs=1e9;for(let n=0;n<40;n++){const tr=spread(pool.slice().sort(()=>Math.random()-.5));const sc=nb(tr)*100+(pool.length-tr.length);if(sc<bs){bs=sc;best=tr}if(!bs)break}
-  best.forEach((t,i)=>t.n=i+1);
+  const best=bestOrder(pool);
+best.forEach((t,i)=>t.n=i+1);
   const bl=[];let q=0;for(const b of l.blocks){const ch=best.slice(q,q+b.tracks.length);q+=b.tracks.length;if(ch.length)bl.push({name:b.name,time:'',desc:b.desc||'',tracks:ch})}
   if(q<best.length&&bl.length)bl[bl.length-1].tracks.push(...best.slice(q));
   const base=String(l.name).replace(/\s+\(\d+\)$/,'');let nn=2;const names=new Set(allLists().map(x=>x.name));while(names.has(base+' ('+nn+')'))nn++;
