@@ -366,7 +366,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 18:20';
+const IS_PWA=true,BUILD_AT='19/12 18:27';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const VN=v=>String(v||'').toLowerCase().replace(/&/g,'and').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(r[j]+1,q[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=q}return r[b.length]}
@@ -426,10 +426,10 @@ function render(){
   const l=list(),s=new Set(st(cur).done);
   const m=$('meta');if(l.prompt){m.hidden=false;m.textContent='Pedido: '+l.prompt}else m.hidden=true;
   if(boxView){renderBox();update();return}
-  const bt=blockTimes(l);
+  const bt=blockTimes(l);const bDesc=x=>String(x).replace(/\s*\(\s*energ[ií]a\s*([^)]*)\)/i,' ⚡$1').replace(/\benerg[ií]a\s*/gi,'⚡').toUpperCase();
   $('list').innerHTML=l.blocks.map((b,bi)=>{
     const n=b.tracks.filter(t=>s.has(t.n)).length;
-    return `<section><h2><span>${esc(b.name)}${bt[bi]?' · '+esc(bt[bi]):''}</span><em>${n}/${b.tracks.length}</em></h2>${b.desc?`<p class="desc">${esc(b.desc)}</p>`:''}<ul>${b.tracks.map(t=>`<li class="${s.has(t.n)?'on':''}" id="r-${t.n}"><button type="button" data-n="${t.n}" data-ek="${esc(t.c+'|'+t.p)}" aria-pressed="${s.has(t.n)}"><span class="num">${t.n}</span>${cover(t)}<span><span class="t">${esc(t.t)}</span><br><span class="a">${esc(t.a)}</span><br><span class="d">${esc(t.d)}</span>${t.o?`<br><span class="o">${esc(t.o)}</span>`:''}</span><span class="pcol"><span class="p${String(t.p).length>4?' long':''}${vc(t)}"${vl(t)}>${pz(t)}</span>${rpmTag(t.c,'sm')}${enTag(t)}</span></button></li>`).join('')}</ul></section>`}).join('');
+    return `<section><h2><span>${esc(b.name.toUpperCase())}</span><em>${n}/${b.tracks.length}</em></h2>${b.desc?`<p class="desc">${esc(bDesc(b.desc))}</p>`:''}<ul>${b.tracks.map(t=>`<li class="${s.has(t.n)?'on':''}" id="r-${t.n}"><button type="button" data-n="${t.n}" data-ek="${esc(t.c+'|'+t.p)}" aria-pressed="${s.has(t.n)}"><span class="num">${t.n}</span>${cover(t)}<span><span class="t">${esc(t.t)}</span><br><span class="a">${esc(t.a)}</span><br><span class="d">${esc(t.d)}</span>${t.o?`<br><span class="o">${esc(t.o)}</span>`:''}</span><span class="pcol"><span class="p${String(t.p).length>4?' long':''}${vc(t)}"${vl(t)}>${pz(t)}</span>${rpmTag(t.c,'sm')}${enTag(t)}</span></button></li>`).join('')}</ul></section>`}).join('');
   update();
 }
 function renderBox(){
