@@ -236,7 +236,7 @@ body.compact h1{display:none}
 .next .rpm{font-size:14px}
 .next .ok{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font:900 24px Archivo,sans-serif}
 .next.fin{grid-template-columns:1fr;text-align:center;font-weight:800}
-.toast{bottom:calc(var(--nb) + 26px + env(safe-area-inset-bottom,0px));padding:6px 12px;font-size:14px;border-radius:10px;opacity:.95}
+.toast{bottom:auto;top:120px;padding:6px 12px;font-size:14px;border-radius:10px;opacity:.95}
 .toast button{min-height:32px;font-size:13px;padding:0 10px}
 .deck.ended .now,.deck.ended .plat{opacity:.35}
 .deck.ended h3 em{opacity:.6}
@@ -253,6 +253,7 @@ footer .off{color:var(--red);font-weight:700}
 .next .nrow .pos{font-size:15px;padding:0 6px}
 .next .nrow .rpm{font-size:13px;padding:0 5px}
 .rpm.prob{background:none!important;border:2px dashed currentColor}
+.p.nv,.pos.nv{outline:2px dashed var(--mut);outline-offset:-2px}.p.bad,.pos.bad{outline:2px solid #ffb300;outline-offset:-2px}.p.bad::after,.pos.bad::after{content:'!';margin-left:2px;color:#ffb300}
 .rpm.r33.prob{color:#7fa8ee}.rpm.r45.prob{color:#f2c230}
 .next .rpm.prob{color:#fff}
 .en{display:inline-flex;align-items:center;justify-content:center;min-width:30px;font:800 12px Archivo,sans-serif;border-radius:4px;padding:0 4px;color:var(--mut);opacity:.45;border:1px dashed var(--line)}
@@ -267,6 +268,12 @@ body.big li .p{font-size:21px}body.big li .rpm.sm{font-size:15px}
 body.big .next b{font-size:22px}body.big .next .na{font-size:16px}
 body.big .now .t{font-size:clamp(22px,3.6vw,34px)}body.big .now .a{font-size:clamp(17px,2.4vw,21px)}body.big .now .dd{font-size:clamp(15px,2.1vw,18px)}
 body.big .nx b{font-size:17px}
+
+.tools{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px!important}
+.tools button.ic,.tools #more{width:auto!important;min-width:0!important;flex:none!important;height:54px;min-height:54px;padding:5px 0 4px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tools button[data-l]::after{content:attr(data-l);font:600 10px/1 Archivo,sans-serif;letter-spacing:-.01em;white-space:nowrap;opacity:.85}
+.tools #more{font-size:20px;line-height:1;margin-left:0!important;width:100%!important}
+.tools button[data-l]::after{font-size:9.5px;letter-spacing:-.02em}
 </style>
 </head>
 <body>
@@ -308,13 +315,13 @@ body.big .nx b{font-size:17px}
 <div id="view">
 <p class="listmeta" id="meta" hidden></p>
 <div class="tools">
-<button id="undo" class="ic" type="button" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-<button id="boxbtn" class="ic" type="button" aria-pressed="false"></button>
-<button id="sendbtn" class="ic" type="button"></button>
-<button id="tbhide" class="ic tg" type="button" aria-pressed="false" aria-label="Ocultar pinchados" title="Ocultar pinchados"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 3.9"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>
-<button id="tbwake" class="ic tg" type="button" aria-pressed="false" aria-label="Pantalla siempre encendida" title="Pantalla siempre encendida"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
-<button id="tbbig" class="ic tg" type="button" aria-pressed="false" aria-label="Letra grande" title="Letra grande"><span class="aa">Aa</span></button>
-<button id="more" class="more" type="button" aria-expanded="false" aria-controls="menu" aria-label="Más opciones">⋯</button>
+<button id="undo" class="ic" type="button" data-l="Deshacer" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+<button id="boxbtn" class="ic" type="button" data-l="Caja" aria-pressed="false"></button>
+<button id="sendbtn" class="ic" type="button" data-l="Exportar"></button><button id="impbtn" class="ic" type="button" data-l="Importar" aria-label="Importar listas" title="Importar"></button>
+<button id="tbhide" class="ic tg" type="button" data-l="Ocultar" aria-pressed="false" aria-label="Ocultar pinchados" title="Ocultar pinchados"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 3.9"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>
+<button id="tbwake" class="ic tg" type="button" data-l="Pantalla" aria-pressed="false" aria-label="Pantalla siempre encendida" title="Pantalla siempre encendida"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+<button id="tbbig" class="ic tg" type="button" data-l="Letra" aria-pressed="false" aria-label="Letra grande" title="Letra grande"><span class="aa">Aa</span></button>
+<button id="more" class="more" type="button" data-l="Más" aria-expanded="false" aria-controls="menu" aria-label="Más opciones">⋯</button>
 </div>
 <div class="menu imp" id="imppanel" hidden><b class="ph">Importar listas</b><textarea id="imptxt" rows="3" placeholder="Mantén pulsado aquí › Pegar" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><div class="r2"><button type="button" id="impgo" class="go">Importar</button><label class="filebtn">Desde archivo<input type="file" id="impfile"></label></div><p class="note" id="impmsg" role="status"></p></div>
 <div class="menu imp" id="exppanel" hidden><b class="ph">Exportar listas</b><div class="r2"><button type="button" id="expcopy" class="go">Copiar</button><button type="button" id="expsave">Guardar archivo</button></div><textarea id="exptxt" rows="3" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Listas exportadas"></textarea><p class="note" id="expmsg" role="status"></p></div>
@@ -357,11 +364,20 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 15:53';
+const IS_PWA=true,BUILD_AT='19/12 16:03';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
-const rpmOf=c=>rpmInfo(c).v;
-const rpmTag=(c,cls)=>{const I=rpmInfo(c),v=I.v,tap=I.k!=='disc';const txt=v==='?'?'¿33/45?':I.k==='prob'?v+'?':v;const lab=I.k==='disc'?'Velocidad según Discogs: '+v:I.k==='user'?'Velocidad fijada por ti: '+v+'. Toca para cambiarla':I.k==='prob'?'Velocidad probable '+v+', sin confirmar. Toca para fijarla':'Velocidad sin confirmar. Toca para fijarla';return `<span class="rpm r${v==='45'||v==='33/45'?'45':v==='33'?'33':'x'}${I.k==='user'?' user':''}${I.k==='prob'?' prob':''}${cls?' '+cls:''}"${tap?` data-rpm="${esc(c)}" role="button"`:''} aria-label="${esc(lab)}">${esc(txt)}</span>`};
-const enTag=(t)=>{const k=t.c+'|'+t.p,v=(META.en||{})[k];return `<span class="en${v?' on':''}" data-en="${esc(k)}" role="button" aria-label="${v?'Energía '+v+' de 3':'Sin energía marcada'}: toca para cambiarla">⚡${v||''}</span>`};
+const VN=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(r[j]+1,q[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=q}return r[b.length]}
+function vfy(t){if(t._v)return t._v;const k=TRK[t.c];let v;if(!k||!(k.tr||[]).length)v={k:'nf',p:t.p};else{const T=VN(t.t),P=VN(t.p);
+  const tm=y=>{const x=VN(y[1]);return x===T||(T.length>3&&x.length>3&&(x.includes(T)||T.includes(x)))||lev(x,T)<=2};
+  const y=k.tr.find(y=>VN(y[0])===P&&tm(y))||k.tr.find(tm);v=y?{k:'ok',p:y[0]}:{k:'bad',p:t.p}}
+  try{Object.defineProperty(t,'_v',{value:v,enumerable:false,configurable:true})}catch(e){}return v}
+const pz=t=>esc(vfy(t).p);
+const vc=t=>{const k=vfy(t).k;return k==='nf'?' nv':k==='bad'?' bad':''};
+const vl=t=>{const k=vfy(t).k;return k==='nf'?' title="Aún sin ficha de Discogs"':k==='bad'?' title="No aparece en la ficha de Discogs"':''};
+const rpmOf=c=>{const I=rpmInfo(c);return I.k==='disc'||I.k==='user'?I.v:''};
+const rpmTag=(c,cls)=>{const I=rpmInfo(c),v=I.v,tap=I.k!=='disc';if(I.k==='prob'||I.k==='none')return '';const txt=v==='?'?'¿33/45?':I.k==='prob'?v+'?':v;const lab=I.k==='disc'?'Velocidad según Discogs: '+v:I.k==='user'?'Velocidad fijada por ti: '+v+'. Toca para cambiarla':I.k==='prob'?'Velocidad probable '+v+', sin confirmar. Toca para fijarla':'Velocidad sin confirmar. Toca para fijarla';return `<span class="rpm r${v==='45'||v==='33/45'?'45':v==='33'?'33':'x'}${I.k==='user'?' user':''}${I.k==='prob'?' prob':''}${cls?' '+cls:''}"${tap?` data-rpm="${esc(c)}" role="button"`:''} aria-label="${esc(lab)}">${esc(txt)}</span>`};
+const enTag=(t)=>{const k=t.c+'|'+t.p,v=(META.en||{})[k];if(!v)return '';return `<span class="en${v?' on':''}" data-en="${esc(k)}" role="button" aria-label="${v?'Energía '+v+' de 3':'Sin energía marcada'}: toca para cambiarla">⚡${v||''}</span>`};
 const EMBF=(()=>{const m={};try{for(const r of JSON.parse(document.getElementById('coll').textContent))if(r[6])m[r[0]]=r[6]}catch(e){}return m})();
 const fold=c=>{const r=byId()[c];return (r&&r[6])||EMBF[c]||''};
 const IC={box:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5"/><path d="M12 12v9"/></svg>',list:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg>',exp:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',imp:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>'};
@@ -411,13 +427,13 @@ function render(){
   const bt=blockTimes(l);
   $('list').innerHTML=l.blocks.map((b,bi)=>{
     const n=b.tracks.filter(t=>s.has(t.n)).length;
-    return `<section><h2><span>${esc(b.name)}${bt[bi]?' · '+esc(bt[bi]):''}</span><em>${n}/${b.tracks.length}</em></h2>${b.desc?`<p class="desc">${esc(b.desc)}</p>`:''}<ul>${b.tracks.map(t=>`<li class="${s.has(t.n)?'on':''}" id="r-${t.n}"><button type="button" data-n="${t.n}" aria-pressed="${s.has(t.n)}"><span class="num">${t.n}</span>${cover(t)}<span><span class="t">${esc(t.t)}</span><br><span class="a">${esc(t.a)}</span><br><span class="d">${esc(t.d)}</span>${t.o?`<br><span class="o">${esc(t.o)}</span>`:''}</span><span class="pcol"><span class="p${String(t.p).length>4?' long':''}">${esc(t.p)}</span>${rpmTag(t.c,'sm')}${enTag(t)}</span></button></li>`).join('')}</ul></section>`}).join('');
+    return `<section><h2><span>${esc(b.name)}${bt[bi]?' · '+esc(bt[bi]):''}</span><em>${n}/${b.tracks.length}</em></h2>${b.desc?`<p class="desc">${esc(b.desc)}</p>`:''}<ul>${b.tracks.map(t=>`<li class="${s.has(t.n)?'on':''}" id="r-${t.n}"><button type="button" data-n="${t.n}" data-ek="${esc(t.c+'|'+t.p)}" aria-pressed="${s.has(t.n)}"><span class="num">${t.n}</span>${cover(t)}<span><span class="t">${esc(t.t)}</span><br><span class="a">${esc(t.a)}</span><br><span class="d">${esc(t.d)}</span>${t.o?`<br><span class="o">${esc(t.o)}</span>`:''}</span><span class="pcol"><span class="p${String(t.p).length>4?' long':''}${vc(t)}"${vl(t)}>${pz(t)}</span>${rpmTag(t.c,'sm')}${enTag(t)}</span></button></li>`).join('')}</ul></section>`}).join('');
   update();
 }
 function renderBox(){
   const s=new Set(st(cur).done),g=new Map(),M=byId();
   for(const t of all()){if(!g.has(t.c))g.set(t.c,{t,tr:[]});g.get(t.c).tr.push(t)}
-  const li=({t,tr})=>{const r=M[t.c];const f=r?String(r[3]).split(',')[0]:'';const k=fold(t.c),fc=k==='NORAH'?' fn':k==='JAIME'?' fj':'';return `<li class="bx${fc}">${cover(t)}<div><div class="bt">${esc(t.d)}${f?`<span class="fmt">${esc(f)}</span>`:''}${k?`<span class="fk">${esc(k)}</span>`:''}</div><div class="ba">${esc(t.a)}</div><div class="bl">${tr.map(x=>`${s.has(x.n)?'<s>':''}<b>${x.n}</b> · ${esc(x.t)} · ${esc(x.p)}${s.has(x.n)?'</s>':''}`).join('<br>')}</div></div></li>`};
+  const li=({t,tr})=>{const r=M[t.c];const f=r?String(r[3]).split(',')[0]:'';const k=fold(t.c),fc=k==='NORAH'?' fn':k==='JAIME'?' fj':'';return `<li class="bx${fc}">${cover(t)}<div><div class="bt">${esc(t.d)}${f?`<span class="fmt">${esc(f)}</span>`:''}${k?`<span class="fk">${esc(k)}</span>`:''}</div><div class="ba">${esc(t.a)}</div><div class="bl">${tr.map(x=>`${s.has(x.n)?'<s>':''}<b>${x.n}</b> · ${esc(x.t)} · ${pz(x)}${s.has(x.n)?'</s>':''}`).join('<br>')}</div></div></li>`};
   const cnt={};for(const v of g.values()){const k=fold(v.t.c);if(k)cnt[k]=(cnt[k]||0)+1}
   $('list').innerHTML=`<section class="box"><h2><span>Caja · ${g.size} discos</span><em>en orden de salida</em></h2><p class="leg">${Object.keys(cnt).sort().map(k=>`<span class="fk ${k==='NORAH'?'fn':k==='JAIME'?'fj':''}">${esc(k)} ${cnt[k]}</span>`).join(' ')}</p><ul>${[...g.values()].map(li).join('')}</ul></section>`;
 }
@@ -426,9 +442,9 @@ function update(){
   $('count').textContent=done+' / '+tr.length;$('prog').style.width=(tr.length?100*done/tr.length:0)+'%';
   const nx=tr.find(t=>!s.has(t.n));
   document.querySelectorAll('li.cur').forEach(e=>e.classList.remove('cur'));
-  if(nx){$('r-'+nx.n)?.classList.add('cur');$('next').className='next';$('next').setAttribute('aria-label','Marcar como pinchado: '+nx.t);$('next').innerHTML=`${cover(nx)}<span><small>Siguiente · nº ${nx.n}</small><b>${esc(nx.t)}</b><span class="nrow"><span class="pos">${esc(nx.p)}</span>${rpmTag(nx.c)}<span class="na">${esc(nx.a)} · ${esc(nx.d)}</span></span></span><span class="ok" aria-hidden="true">✓</span>`;$('next').dataset.n=nx.n}
+  if(nx){$('r-'+nx.n)?.classList.add('cur');$('next').className='next';$('next').setAttribute('aria-label','Marcar como pinchado: '+nx.t);$('next').innerHTML=`${cover(nx)}<span><small>Siguiente · nº ${nx.n}</small><b>${esc(nx.t)}</b><span class="nrow"><span class="pos${vc(nx)}">${pz(nx)}</span>${rpmTag(nx.c)}<span class="na">${esc(nx.a)} · ${esc(nx.d)}</span></span></span><span class="ok" aria-hidden="true">✓</span>`;$('next').dataset.n=nx.n}
   else{$('next').className='next fin';$('next').removeAttribute('aria-label');$('next').innerHTML='¡Fin del setlist!';delete $('next').dataset.n}
-  $('boxbtn').setAttribute('aria-pressed',boxView);renderDecks();$('boxbtn').innerHTML=boxView?IC.list:IC.box;$('boxbtn').setAttribute('aria-label',boxView?'Ver setlist':'Ver caja');$('boxbtn').title=boxView?'Ver setlist':'Ver caja';
+  $('boxbtn').setAttribute('aria-pressed',boxView);renderDecks();$('boxbtn').innerHTML=boxView?IC.list:IC.box;$('boxbtn').setAttribute('aria-label',boxView?'Ver setlist':'Ver caja');$('boxbtn').dataset.l=boxView?'Lista':'Caja';$('boxbtn').title=boxView?'Ver setlist':'Ver caja';
 }
 
 function deckHTML(k,tr,s){
@@ -446,10 +462,10 @@ function deckHTML(k,tr,s){
   if(cued){const canPlay=ni===N;
     act=`<button type="button" class="nx go playbtn" data-play="${t.n}" ${canPlay?'':'disabled'} aria-label="Ya está sonando: ${esc(t.t)}"><span class="big">▶</span></button><button type="button" class="unload" data-unload="${k}">Quitar</button>`}
   else if(ni>=0){const nt=tr[ni],can=!live;
-    act=`<button type="button" class="nx${can?' go':''}" data-cue="${nt.n}" data-k="${k}" ${can?'':'disabled'} aria-label="${can?'Cargar en el plato '+(k+1)+': ':'Después en este plato: '}${esc(nt.t)}">${cover(nt)}<span><small>nº ${nt.n}</small><b>${esc(nt.t)}</b><span class="p2">${rpmTag(nt.c,'sm')} <strong>${esc(nt.p)}</strong> · ${esc(nt.a)}</span></span></button>`}
+    act=`<button type="button" class="nx${can?' go':''}" data-cue="${nt.n}" data-k="${k}" ${can?'':'disabled'} aria-label="${can?'Cargar en el plato '+(k+1)+': ':'Después en este plato: '}${esc(nt.t)}">${cover(nt)}<span><small>nº ${nt.n}</small><b>${esc(nt.t)}</b><span class="p2">${rpmTag(nt.c,'sm')} <strong>${pz(nt)}</strong> · ${esc(nt.a)}</span></span></button>`}
   else act='<div class="dempty">No quedan temas para este plato.</div>';
   return {live,cued,ended:!cued&&!live&&!!t,html:`<h3><span>Plato ${k+1}</span><em>${status}</em></h3>
-<div class="now">${t?`<div class="row"><div class="t">${esc(t.t)}</div><span class="badges">${rpmTag(t.c,cued&&prevRpm&&prevRpm!==rpmOf(t.c)?'chg':'')}<span class="pos">${esc(t.p)}</span></span></div><div class="a">${esc(t.a)}</div><div class="dd">${esc(t.d)}</div>`:'<div class="dempty">Aún no ha sonado nada en este plato.</div>'}</div>
+<div class="now">${t?`<div class="row"><div class="t">${esc(t.t)}</div><span class="badges">${rpmTag(t.c,cued&&prevRpm&&prevRpm!==rpmOf(t.c)?'chg':'')}<span class="pos">${pz(t)}</span></span></div><div class="a">${esc(t.a)}</div><div class="dd">${esc(t.d)}</div>`:'<div class="dempty">Aún no ha sonado nada en este plato.</div>'}</div>
 <div class="plat" aria-hidden="true"><div class="lab">${lab}</div></div>
 <div class="dinfo">${act}</div>`};
 }
@@ -480,7 +496,7 @@ function toggle(n,pc){
   const t=all().find(x=>x.n===n);toast((on?'Pinchado: ':'Desmarcado: ')+t.t);
 }
 function safe(f){try{f()}catch(err){toast('Error: '+(err&&err.message||err))}}
-function toast(m,noUndo,ms){$('tmsg').textContent=m;$('tundo').hidden=!!noUndo;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),ms||1500)}
+function toast(m,noUndo,ms){try{const h=document.querySelector('header').getBoundingClientRect().bottom,tb=document.querySelector('.tools').getBoundingClientRect().bottom;$('toast').style.top=Math.max(h,$('view').hidden?h:tb)+8+'px'}catch(e){}$('tmsg').textContent=m;$('tundo').hidden=!!noUndo;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),ms||1500)}
 function undo(){const h=hist.pop();if(!h)return;state[h.id].cues=h.cues||{};state[h.id].done=h.done;state[h.id].t=Date.now();saveLocal(h.id);push(h.id);cur=h.id;render();$('toast').classList.remove('show')}
 function show(p){for(const id of['gen','manage'])$(id).hidden=id!==p;$('view').hidden=p==='gen';$('nbar').hidden=!!p;menu(false);lmenu(false);if(p)scrollTo(0,0)}
 function menu(open){$('menu').hidden=!open;$('more').setAttribute('aria-expanded',open);if(open){$('start').value=META.start[cur]||'';const nf=Object.values(TRK).filter(x=>(x.tr||[]).length).length;$('datainfo').textContent=`Fichas de Discogs ${nf}/${COLL.rows.length} · Portadas ${Object.keys(D.covers).length} · Versión ${BUILD_AT}`}}
@@ -506,7 +522,7 @@ async function wake(){if(!wantWake()||document.hidden)return;if(wl&&!wl.released
 $('wake').checked=wantWake();
 $('bigf').checked=!!lsGet('big',false);document.body.classList.toggle('big',$('bigf').checked);
 $('bigf').addEventListener('change',e=>{lsSet('big',e.target.checked);document.body.classList.toggle('big',e.target.checked)});
-$('sendbtn').innerHTML=IS_PWA?IC.imp:IC.exp;$('sendbtn').title=IS_PWA?'Importar':'Exportar';$('sendbtn').setAttribute('aria-label',IS_PWA?'Importar listas exportadas desde Claude':'Exportar listas a la app instalada');
+$('sendbtn').innerHTML=IC.exp;$('sendbtn').title='Exportar';$('sendbtn').setAttribute('aria-label','Exportar listas');$('impbtn').innerHTML=IC.imp;
 function impDone(txt){const m=$('impmsg');try{doImport(txt);const r=$('mstatus').textContent||'Listas importadas';$('imptxt').value='';$('imppanel').hidden=true;m.textContent='';toast(r,true,3000)}
   catch(err){m.textContent=err&&err.message&&/^(Eso|Falta)/.test(err.message)?err.message:'No se ha podido importar: '+(err&&err.message||err)}}
 $('imptxt').addEventListener('input',e=>{const t=e.target.value;if(t.length>40&&/^\s*\{/.test(t)&&/\}\s*$/.test(t))impDone(t)});
@@ -516,7 +532,7 @@ function openPanel(which){const ip=$('imppanel'),ep=$('exppanel'),p=which==='imp
   if(!p.hidden){p.hidden=true;return}p.hidden=false;
   if(which==='exp'){$('exptxt').value=dump();$('expmsg').textContent=''}else{$('impmsg').textContent=''}
   p.scrollIntoView({block:'nearest'})}
-$('sendbtn').addEventListener('click',()=>openPanel(IS_PWA?'imp':'exp'));
+$('sendbtn').addEventListener('click',()=>openPanel('exp'));$('impbtn').addEventListener('click',()=>openPanel('imp'));
 $('expcopy').addEventListener('click',()=>{const ta=$('exptxt'),txt=dump();ta.value=txt;const m=$('expmsg');
   const done=ok=>{if(ok){m.textContent='Copiadas. Abre la otra app › Importar › Pegar.';toast('Listas copiadas',true,2500)}else{ta.focus();ta.setSelectionRange(0,txt.length);m.textContent='Mantén pulsado el texto de abajo › Seleccionar todo › Copiar.'}};
   let p=null;try{p=navigator.clipboard&&navigator.clipboard.writeText(txt)}catch(e){}
@@ -532,7 +548,13 @@ document.addEventListener('visibilitychange',wake);document.addEventListener('cl
 /* conexión */
 function netInfo(){const f=$('sync');f.querySelector('.off')?.remove();if(!navigator.onLine)f.insertAdjacentHTML('afterbegin','<span class="off">Sin conexión · todo sigue funcionando</span><br>')}
 addEventListener('offline',netInfo);addEventListener('online',()=>{netInfo();for(const l of allLists())push(l.id);for(const l of custom)pushList(l);if(META.t)dbSet('meta/prefs',clone(META))});
-$('list').addEventListener('click',e=>safe(()=>{const b=e.target.closest('button[data-n]');if(b)toggle(+b.dataset.n)}));
+let lpT=null,lpDone=false,lpXY=null;
+$('list').addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-ek]');if(!b)return;lpDone=false;lpXY=[e.clientX,e.clientY];clearTimeout(lpT);
+  lpT=setTimeout(()=>{lpDone=true;safe(()=>{const k=b.dataset.ek,v=META.en[k]||0;if(v>=3)delete META.en[k];else META.en[k]=v+1;saveMeta();render();try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}toast(META.en[k]?'Energía '+META.en[k]+' de 3':'Energía quitada',true,1500)})},600)});
+for(const ev of['pointerup','pointercancel','pointerleave'])$('list').addEventListener(ev,()=>clearTimeout(lpT));
+$('list').addEventListener('pointermove',e=>{if(lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10)clearTimeout(lpT)});
+$('list').addEventListener('contextmenu',e=>{if(e.target.closest('button[data-ek]'))e.preventDefault()});
+$('list').addEventListener('click',e=>safe(()=>{const b=e.target.closest('button[data-n]');if(!b)return;if(lpDone){lpDone=false;return}toggle(+b.dataset.n)}));
 $('next').addEventListener('click',()=>safe(()=>{const n=$('next').dataset.n;if(n)toggle(+n)}));
 const tgSync=()=>{$('tbhide').setAttribute('aria-pressed',$('hide').checked);$('tbwake').setAttribute('aria-pressed',$('wake').checked);$('tbbig').setAttribute('aria-pressed',$('bigf').checked)};
 for(const [b,i] of [['tbhide','hide'],['tbwake','wake'],['tbbig','bigf']])$(b).addEventListener('click',()=>{const c=$(i);c.checked=!c.checked;c.dispatchEvent(new Event('change'));tgSync();if(i==='wake'&&c.checked)toast('Pantalla siempre encendida',true,1500)});
