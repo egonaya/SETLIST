@@ -362,7 +362,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 20:23';
+const IS_PWA=true,BUILD_AT='19/12 20:27',APP_VER='5.0';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const VN=v=>String(v||'').toLowerCase().replace(/&/g,'and').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(r[j]+1,q[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=q}return r[b.length]}
@@ -506,7 +506,7 @@ function safe(f){try{f()}catch(err){toast('Error: '+(err&&err.message||err))}}
 function toast(m,noUndo,ms){try{const h=document.querySelector('header').getBoundingClientRect().bottom,tb=document.querySelector('.tools').getBoundingClientRect().bottom;$('toast').style.top=Math.max(h,$('view').hidden?h:tb)+8+'px'}catch(e){}$('tmsg').textContent=m;$('tundo').hidden=!!noUndo;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),ms||1500)}
 function undo(){const h=hist.pop();if(!h)return;state[h.id].cues=h.cues||{};state[h.id].done=h.done;if(h.dk)state[h.id].dk=h.dk;state[h.id].t=Date.now();saveLocal(h.id);push(h.id);cur=h.id;render();$('toast').classList.remove('show')}
 function show(p){for(const id of['gen','manage'])$(id).hidden=id!==p;$('view').hidden=p==='gen';$('nbar').hidden=!!p;menu(false);lmenu(false);if(p)scrollTo(0,0)}
-function menu(open){$('menu').hidden=!open;$('more').setAttribute('aria-expanded',open);if(open){const nf=Object.values(TRK).filter(x=>(x.tr||[]).length).length;$('datainfo').textContent=`Fichas de Discogs ${nf}/${COLL.rows.length} · Portadas ${Object.keys(D.covers).length} · Versión ${BUILD_AT}`}}
+function menu(open){$('menu').hidden=!open;$('more').setAttribute('aria-expanded',open);if(open){const nf=Object.values(TRK).filter(x=>(x.tr||[]).length).length;$('datainfo').textContent=`Fichas de Discogs ${nf}/${COLL.rows.length} · Portadas ${Object.keys(D.covers).length} · Versión ${APP_VER} · ${BUILD_AT}`}}
 function select(id){cur=id;compact=false;document.body.classList.remove('compact');try{localStorage.setItem(KEY+'tab',cur)}catch(e){}hist=[];show(null);render();scrollTo(0,0)}
 
 $('lsel').addEventListener('click',()=>lmenu($('lmenu').hidden));
@@ -619,11 +619,11 @@ function doImport(txt){const d=parseExport(txt);let n=0,same=0,last=null;
 $('mrestore').addEventListener('click',()=>safe(()=>{META.hidden=[];saveMeta();renderManage();renderTabs();$('mstatus').textContent='Listas originales recuperadas.'}));
 
 /* ---- Versión y actualización ---- */
-$('ver').textContent='v '+BUILD_AT;$('updbtn').hidden=!IS_PWA;
+$('ver').textContent='v '+APP_VER;$('updbtn').hidden=!IS_PWA;
 async function hardReload(){try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}
 async function checkUpd(manual){if(!IS_PWA)return;if(!navigator.onLine){if(manual)toast('Sin conexión',true,2000);return}
   try{const t=await(await fetch('index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/BUILD_AT='([^']+)'/);
-    if(m&&m[1]!==BUILD_AT){if(manual)return hardReload();$('upd').textContent='Nueva versión '+m[1]+' · Actualizar';$('upd').hidden=false}
+    if(m&&m[1]!==BUILD_AT){if(manual)return hardReload();const nv=(t.match(/APP_VER='([^']+)'/)||[])[1];$('upd').textContent='Nueva versión '+(nv&&nv!==APP_VER?nv:m[1])+' · Actualizar';$('upd').hidden=false}
     else if(manual)toast('Ya tienes la última versión',true,2000)}catch(e){if(manual)toast('No he podido comprobarlo',true,2000)}}
 $('upd').addEventListener('click',hardReload);
 $('updbtn').addEventListener('click',()=>{menu(false);checkUpd(true)});
