@@ -295,7 +295,7 @@ body.big .nx b{font-size:17px}
 <section class="panel" id="manage" hidden aria-labelledby="mh">
 <h3 id="mh">Gestionar listas</h3>
 <ul class="mlist" id="mlist"></ul>
-<div class="acts"><button type="button" id="mexp">Exportar listas</button><label class="filebtn">Importar archivo<input type="file" id="mimp" accept=".json,application/json,text/plain"></label><button type="button" id="mpaste">Importar copiadas</button></div>
+<div class="acts"><button type="button" id="mexp">Exportar listas</button><label class="filebtn">Importar archivo<input type="file" id="mimp"></label><button type="button" id="mpaste">Importar copiadas</button></div>
 <div class="acts"><button type="button" id="mrestore" hidden>Recuperar las listas originales borradas</button><button type="button" class="go" id="mclose">Hecho</button></div>
 <div class="status" id="mstatus" role="status" aria-live="polite"></div>
 </section>
@@ -307,7 +307,7 @@ body.big .nx b{font-size:17px}
 <button id="sendbtn" type="button"></button>
 <button id="more" class="more" type="button" aria-expanded="false" aria-controls="menu" aria-label="Más opciones">⋯</button>
 </div>
-<div class="menu imp" id="imppanel" hidden><textarea id="imptxt" rows="2" placeholder="Toca aquí y pega" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><label class="filebtn">Desde archivo<input type="file" id="impfile" accept=".json,application/json,text/plain"></label></div>
+<div class="menu imp" id="imppanel" hidden><textarea id="imptxt" rows="2" placeholder="Toca aquí y pega" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><label class="filebtn">Desde archivo<input type="file" id="impfile"></label></div>
 <div class="menu" id="menu" hidden>
 <label><input type="checkbox" id="hide"> Ocultar pinchados</label>
 <label><input type="checkbox" id="wake"> Pantalla siempre encendida</label>
@@ -346,7 +346,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 15:09';
+const IS_PWA=true,BUILD_AT='19/12 15:21';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const rpmOf=c=>rpmInfo(c).v;
 const rpmTag=(c,cls)=>{const I=rpmInfo(c),v=I.v,tap=I.k!=='disc';const txt=v==='?'?'¿33/45?':I.k==='prob'?v+'?':v;const lab=I.k==='disc'?'Velocidad según Discogs: '+v:I.k==='user'?'Velocidad fijada por ti: '+v+'. Toca para cambiarla':I.k==='prob'?'Velocidad probable '+v+', sin confirmar. Toca para fijarla':'Velocidad sin confirmar. Toca para fijarla';return `<span class="rpm r${v==='45'||v==='33/45'?'45':v==='33'?'33':'x'}${I.k==='user'?' user':''}${I.k==='prob'?' prob':''}${cls?' '+cls:''}"${tap?` data-rpm="${esc(c)}" role="button"`:''} aria-label="${esc(lab)}">${esc(txt)}</span>`};
