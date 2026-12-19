@@ -86,6 +86,8 @@ footer{color:var(--mut);font-size:13px;padding:24px 16px 40px;text-align:center}
 li .ph,.next .ph{display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);color:var(--mut);font:900 16px Archivo,sans-serif;border-radius:5px;width:52px;height:52px}
 .next .ph{width:96px;height:96px;font-size:28px;background:rgba(0,0,0,.18);border:0;color:#fff;border-radius:8px}
 li.on .ph{opacity:.3}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:10px}.phead h3{margin:0}.pclose{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto}
+.dur{font:600 .72em Inter,system-ui,sans-serif;color:var(--mut);letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums}li.on .dur{text-decoration:none}
 .panel{margin:12px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
 .panel[hidden]{display:none}
 .panel h3{font:900 20px/1.15 Archivo,sans-serif;font-stretch:110%;margin:0 0 4px}
@@ -309,7 +311,7 @@ body.big .nx b{font-size:17px}
 <div class="status" id="gstatus" role="status" aria-live="polite"></div>
 </section>
 <section class="panel" id="manage" hidden aria-labelledby="mh">
-<h3 id="mh">Gestionar listas</h3>
+<div class="phead"><h3 id="mh">Gestionar listas</h3><button type="button" class="pclose" id="mx" aria-label="Cerrar">✕</button></div>
 <ul class="mlist" id="mlist"></ul>
 <div class="acts"><button type="button" id="mrestore" hidden>Recuperar las listas originales borradas</button><button type="button" class="go" id="mclose">Hecho</button></div>
 <div class="status" id="mstatus" role="status" aria-live="polite"></div>
@@ -361,7 +363,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 23:18',APP_VER='5.8';
+const IS_PWA=true,BUILD_AT='19/12 23:35',APP_VER='5.9';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const VN=v=>String(v||'').toLowerCase().replace(/&/g,'and').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(r[j]+1,q[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=q}return r[b.length]}
@@ -402,6 +404,7 @@ const fm=x=>{x=((x%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,'
 const saveLists=()=>lsSet('lists',custom);
 const pushList=l=>dbSet('lists/'+l.id,JSON.parse(JSON.stringify(l)));
 const initials=s=>String(s||'?').replace(/^(the|los|las|el|la)\s+/i,'').trim().slice(0,2).toUpperCase();
+const dur=t=>{const d=TRK[t.c]&&TRK[t.c].du&&TRK[t.c].du[t.p];return d?` <span class="dur">${d}</span>`:''};
 const cover=(t,cls)=>D.covers[t.c]?`<img src="${D.covers[t.c]}" alt="">`:`<span class="ph${cls||''}" aria-hidden="true">${esc(initials(t.a))}</span>`;
 
 function renderTabs(){
@@ -421,7 +424,7 @@ function render(){
   const bDesc=x=>String(x).replace(/\s*\(\s*energ[ií]a\s*([^)]*)\)/i,' ⚡$1').replace(/\benerg[ií]a\s*/gi,'⚡').toUpperCase();
   $('list').innerHTML=l.blocks.map((b,bi)=>{
     const n=b.tracks.filter(t=>s.has(t.n)).length;
-    return `<section><h2><span>${esc(b.name.toUpperCase())}</span><em>${n}/${b.tracks.length}</em></h2>${b.desc?`<p class="desc">${esc(bDesc(b.desc))}</p>`:''}<ul>${b.tracks.map(t=>`<li class="${s.has(t.n)?'on':''}" id="r-${t.n}"><button type="button" data-n="${t.n}" data-ek="${esc(t.c+'|'+t.p)}" aria-pressed="${s.has(t.n)}"><span class="num">${t.n}</span>${cover(t)}<span><span class="t">${esc(t.t)}</span><br><span class="a">${esc(t.a)}</span><br><span class="d">${esc(t.d)}</span>${t.o?`<br><span class="o">${esc(t.o)}</span>`:''}</span><span class="pcol"><span class="p${String(t.p).length>4?' long':''}${vc(t)}"${vl(t)}>${pz(t)}</span>${rpmTag(t.c,'sm')}${enTag(t)}</span></button></li>`).join('')}</ul></section>`}).join('');
+    return `<section><h2><span>${esc(b.name.toUpperCase())}</span><em>${n}/${b.tracks.length}</em></h2>${b.desc?`<p class="desc">${esc(bDesc(b.desc))}</p>`:''}<ul>${b.tracks.map(t=>`<li class="${s.has(t.n)?'on':''}" id="r-${t.n}"><button type="button" data-n="${t.n}" data-ek="${esc(t.c+'|'+t.p)}" aria-pressed="${s.has(t.n)}"><span class="num">${t.n}</span>${cover(t)}<span><span class="t">${esc(t.t)}</span>${dur(t)}<br><span class="a">${esc(t.a)}</span><br><span class="d">${esc(t.d)}</span>${t.o?`<br><span class="o">${esc(t.o)}</span>`:''}</span><span class="pcol"><span class="p${String(t.p).length>4?' long':''}${vc(t)}"${vl(t)}>${pz(t)}</span>${rpmTag(t.c,'sm')}${enTag(t)}</span></button></li>`).join('')}</ul></section>`}).join('');
   update();
 }
 const star=k=>`<span class="star${k==='NORAH'?' sn':k==='JAIME'?' sj':''}" title="${esc(k)}" aria-label="${esc(k)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.2l3.2 6.8 7.4.8-5.5 5.1 1.5 7.4L12 17.6l-6.6 3.7 1.5-7.4L1.4 8.8l7.4-.8z"/></svg><b aria-hidden="true">${esc(String(k)[0])}</b></span>`;
@@ -438,7 +441,7 @@ function update(){
   const P=plan(tr,s),nx=P.Q.length?tr[P.Q[0]]:null;
   document.querySelectorAll('li.cur').forEach(e=>e.classList.remove('cur'));
   {let mx=-1;tr.forEach((t,i)=>{if(s.has(t.n))mx=i});tr.forEach((t,i)=>{const e=$('r-'+t.n);if(e)e.classList.toggle('skip',!s.has(t.n)&&i<mx&&!(nx&&nx.n===t.n))})}
-  if(nx){$('r-'+nx.n)?.classList.add('cur');$('next').className='next';$('next').setAttribute('aria-label','Marcar como pinchado: '+nx.t);$('next').innerHTML=`${cover(nx)}<span><small>Siguiente · nº ${nx.n}</small><b>${esc(nx.t)}</b><span class="nrow"><span class="pos${vc(nx)}">${pz(nx)}</span>${rpmTag(nx.c)}<span class="na">${esc(nx.a)} · ${esc(nx.d)}</span></span></span><span class="ok" aria-hidden="true">✓</span>`;$('next').dataset.n=nx.n}
+  if(nx){$('r-'+nx.n)?.classList.add('cur');$('next').className='next';$('next').setAttribute('aria-label','Marcar como pinchado: '+nx.t);$('next').innerHTML=`${cover(nx)}<span><small>Siguiente · nº ${nx.n}</small><b>${esc(nx.t)}${dur(nx)}</b><span class="nrow"><span class="pos${vc(nx)}">${pz(nx)}</span>${rpmTag(nx.c)}<span class="na">${esc(nx.a)} · ${esc(nx.d)}</span></span></span><span class="ok" aria-hidden="true">✓</span>`;$('next').dataset.n=nx.n}
   else{$('next').className='next fin';$('next').removeAttribute('aria-label');$('next').innerHTML='¡Fin del setlist!';delete $('next').dataset.n}
   $('boxbtn').setAttribute('aria-pressed',boxView);renderDecks();$('boxbtn').innerHTML=boxView?IC.list:IC.box;$('boxbtn').setAttribute('aria-label',boxView?'Ver setlist':'Ver caja');$('boxbtn').dataset.l=boxView?'Lista':'Caja';$('boxbtn').title=boxView?'Ver setlist':'Ver caja';
 }
@@ -465,10 +468,10 @@ function deckHTML(k,tr,s){
   let act;
   if(cued)act=`<button type="button" class="nx go playbtn" data-play="${t.n}" data-k="${k}" aria-label="Ya está sonando: ${esc(t.t)}"><span class="big">▶</span></button><button type="button" class="unload" data-unload="${k}">Quitar</button>`;
   else if(ni!=null&&ni>=0){const nt=tr[ni],can=isFree;
-    act=`<button type="button" class="nx${can?' go':''}" data-cue="${nt.n}" data-k="${k}" ${can?'':'disabled'} aria-label="${can?'Cargar en el plato '+pn(k)+': ':'Después en este plato: '}${esc(nt.t)}">${cover(nt)}<span><small>nº ${nt.n}</small><b>${esc(nt.t)}</b><span class="p2">${rpmTag(nt.c,'sm')} <strong>${pz(nt)}</strong> · ${esc(nt.a)}</span></span></button>`}
+    act=`<button type="button" class="nx${can?' go':''}" data-cue="${nt.n}" data-k="${k}" ${can?'':'disabled'} aria-label="${can?'Cargar en el plato '+pn(k)+': ':'Después en este plato: '}${esc(nt.t)}">${cover(nt)}<span><small>nº ${nt.n}</small><b>${esc(nt.t)}${dur(nt)}</b><span class="p2">${rpmTag(nt.c,'sm')} <strong>${pz(nt)}</strong> · ${esc(nt.a)}</span></span></button>`}
   else act='<div class="dempty">No quedan temas para este plato.</div>';
   return {live:isLive,cued,ended:!cued&&!isLive&&!!t,html:`<h3><span>Plato ${pn(k)}${t?` <b class="dn">nº ${t.n}</b>`:''}</span><em>${status}</em></h3>
-<div class="now">${t?`<div class="row"><div class="t">${esc(t.t)}</div><span class="badges">${rpmTag(t.c,cued&&prevRpm&&prevRpm!==rpmOf(t.c)?'chg':'')}<span class="pos">${pz(t)}</span></span></div><div class="a">${esc(t.a)}</div><div class="dd">${esc(t.d)}</div>`:'<div class="dempty">Aún no ha sonado nada en este plato.</div>'}</div>
+<div class="now">${t?`<div class="row"><div class="t">${esc(t.t)}${dur(t)}</div><span class="badges">${rpmTag(t.c,cued&&prevRpm&&prevRpm!==rpmOf(t.c)?'chg':'')}<span class="pos">${pz(t)}</span></span></div><div class="a">${esc(t.a)}</div><div class="dd">${esc(t.d)}</div>`:'<div class="dempty">Aún no ha sonado nada en este plato.</div>'}</div>
 <div class="plat" aria-hidden="true"><div class="lab">${lab}</div></div>
 <div class="dinfo">${act}</div>`};
 }
@@ -507,7 +510,7 @@ function toggle(n,pc){
 function safe(f){try{f()}catch(err){toast('Error: '+(err&&err.message||err))}}
 function toast(m,noUndo,ms){try{const h=document.querySelector('header').getBoundingClientRect().bottom,tb=document.querySelector('.tools').getBoundingClientRect().bottom;$('toast').style.top=Math.max(h,$('view').hidden?h:tb)+8+'px'}catch(e){}$('tmsg').textContent=m;$('tundo').hidden=!!noUndo;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),ms||1500)}
 function undo(){const h=hist.pop();if(!h)return;state[h.id].cues=h.cues||{};state[h.id].done=h.done;if(h.dk)state[h.id].dk=h.dk;state[h.id].t=Date.now();saveLocal(h.id);push(h.id);cur=h.id;render();$('toast').classList.remove('show')}
-function show(p){for(const id of['gen','manage'])$(id).hidden=id!==p;$('view').hidden=p==='gen';$('nbar').hidden=!!p;menu(false);lmenu(false);if(p)scrollTo(0,0)}
+function show(p){for(const id of['gen','manage'])$(id).hidden=id!==p;$('view').hidden=!!p;$('nbar').hidden=!!p;menu(false);lmenu(false);if(p)scrollTo(0,0)}
 function menu(open){$('menu').hidden=!open;$('more').setAttribute('aria-expanded',open);if(open){const nf=Object.values(TRK).filter(x=>(x.tr||[]).length).length;$('datainfo').textContent=`Fichas de Discogs ${nf}/${COLL.rows.length} · Portadas ${Object.keys(D.covers).length} · Versión ${APP_VER} · ${BUILD_AT}`}}
 function select(id){cur=id;compact=false;document.body.classList.remove('compact');try{localStorage.setItem(KEY+'tab',cur)}catch(e){}hist=[];show(null);render();scrollTo(0,0)}
 
@@ -585,6 +588,7 @@ function renderManage(){
 function renameList(id,v){v=v.trim();if(!v)return;const c=custom.find(l=>l.id===id);
   if(c){if(c.name===v)return;c.name=v;c.t=Date.now();saveLists();pushList(c)}else{if(META.names[id]===v)return;META.names[id]=v;saveMeta()}
   renderTabs();$('mstatus').textContent='Nombre guardado: '+v}
+$('mx').addEventListener('click',()=>{show(null);render()});
 function openManage(){armed=null;$('mstatus').textContent='';renderManage();show('manage')}
 $('mclose').addEventListener('click',()=>{show(null);render()});
 $('mlist').addEventListener('change',e=>safe(()=>{const i=e.target.closest('input[data-act=name]');if(i)renameList(i.closest('li').dataset.id,i.value)}));
