@@ -366,7 +366,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 18:27';
+const IS_PWA=true,BUILD_AT='19/12 18:33';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const VN=v=>String(v||'').toLowerCase().replace(/&/g,'and').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(r[j]+1,q[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=q}return r[b.length]}
@@ -399,7 +399,7 @@ const nDiscs=l=>new Set(l.blocks.flatMap(b=>b.tracks.map(t=>t.c))).size;
 const base=()=>'data/users/'+uid+'/nochevieja26/';
 const dbSet=(p,v)=>{try{if(db&&uid)Promise.resolve(db.doc(base()+p).set(v)).catch(()=>{})}catch(e){}};
 const saveLocal=id=>lsSet(id,st(id));
-const push=id=>dbSet('sets/'+id,{done:st(id).done,t:st(id).t,cues:st(id).cues||{}});
+const push=id=>dbSet('sets/'+id,{done:st(id).done,t:st(id).t,cues:st(id).cues||{},dk:st(id).dk||{}});
 const C=()=>st(cur).cues||(st(cur).cues={});
 const saveCues=()=>{st(cur).t=Date.now();saveLocal(cur);push(cur)};
 const clone=o=>JSON.parse(JSON.stringify(o||{}));
@@ -442,31 +442,37 @@ function renderBox(){
 function update(){
   const s=new Set(st(cur).done),tr=all(),done=tr.filter(t=>s.has(t.n)).length;
   $('count').textContent=done+' / '+tr.length;$('prog').style.width=(tr.length?100*done/tr.length:0)+'%';
-  const nx=tr.find(t=>!s.has(t.n));
+  const P=plan(tr,s),nx=P.Q.length?tr[P.Q[0]]:null;
   document.querySelectorAll('li.cur').forEach(e=>e.classList.remove('cur'));
   if(nx){$('r-'+nx.n)?.classList.add('cur');$('next').className='next';$('next').setAttribute('aria-label','Marcar como pinchado: '+nx.t);$('next').innerHTML=`${cover(nx)}<span><small>Siguiente · nº ${nx.n}</small><b>${esc(nx.t)}</b><span class="nrow"><span class="pos${vc(nx)}">${pz(nx)}</span>${rpmTag(nx.c)}<span class="na">${esc(nx.a)} · ${esc(nx.d)}</span></span></span><span class="ok" aria-hidden="true">✓</span>`;$('next').dataset.n=nx.n}
   else{$('next').className='next fin';$('next').removeAttribute('aria-label');$('next').innerHTML='¡Fin del setlist!';delete $('next').dataset.n}
   $('boxbtn').setAttribute('aria-pressed',boxView);renderDecks();$('boxbtn').innerHTML=boxView?IC.list:IC.box;$('boxbtn').setAttribute('aria-label',boxView?'Ver setlist':'Ver caja');$('boxbtn').dataset.l=boxView?'Lista':'Caja';$('boxbtn').title=boxView?'Ver setlist':'Ver caja';
 }
 
+function plan(tr,s){
+  const sv=st(cur),d=sv.done,dk=sv.dk||{},ix=n=>tr.findIndex(t=>t.n===n),deckOf=n=>dk[n]!=null?+dk[n]:ix(n)%2;
+  let L=-1;for(let j=d.length-1;j>=0;j--){const i=ix(d[j]);if(i>=0){L=i;break}}
+  const lk=L<0?1:deckOf(tr[L].n),f=1-lk;
+  const from=i=>{const q=[];for(let j=i;j<tr.length;j++)if(!s.has(tr[j].n))q.push(j);for(let j=0;j<i&&j<tr.length;j++)if(!s.has(tr[j].n))q.push(j);return q};
+  const cn=+(sv.cues||{})[f],ci=cn?ix(cn):-1,cued=ci>=0&&!s.has(cn);
+  let Q=cued?[ci,...from(ci+1).filter(j=>j!==ci)]:from(L+1);
+  return {L,lk,f,Q,cued,deckOf};
+}
 function deckHTML(k,tr,s){
-  const nx=tr.findIndex(t=>!s.has(t.n));const N=nx<0?tr.length:nx;
-  let cur=-1;for(let i=N-1;i>=0;i--)if(i%2===k){cur=i;break}
-  const live=cur>=0&&cur===N-1;
-  let ni=-1;for(let i=N;i<tr.length;i++)if(i%2===k&&!s.has(tr[i].n)){ni=i;break}
-  const cued=ni>=0&&+C()[k]===tr[ni].n&&!live;
-  const t=cued?tr[ni]:cur>=0?tr[cur]:null;
+  const P=plan(tr,s),isLive=P.L>=0&&k===P.lk,isFree=k===P.f;
+  let prev=-1;if(!isLive){const d=st(cur).done;for(let j=d.length-1;j>=0;j--){const i=tr.findIndex(t=>t.n===d[j]);if(i>=0&&i!==P.L&&P.deckOf(d[j])===k){prev=i;break}}}
+  const cued=isFree&&P.cued;
+  const t=isLive?tr[P.L]:cued?tr[P.Q[0]]:prev>=0?tr[prev]:null;
   const lab=t?(D.covers[t.c]?`<img src="${D.covers[t.c]}" alt="">`:esc(initials(t.a))):'';
-  let after=-1;if(cued){for(let i=ni+1;i<tr.length;i++)if(i%2===k&&!s.has(tr[i].n)){after=i;break}}
-  const prevRpm=cued&&cur>=0?rpmOf(tr[cur].c):null;
-  const status=cued?'◉ Cargado':live?'● Sonando':t?'Terminado':'Vacío';
+  const prevRpm=cued&&P.L>=0?rpmOf(tr[P.L].c):null;
+  const status=cued?'◉ Cargado':isLive?'● Sonando':t?'Terminado':'Vacío';
+  const ni=isFree?(cued?-1:P.Q[0]):P.Q[1];
   let act;
-  if(cued){const canPlay=ni===N;
-    act=`<button type="button" class="nx go playbtn" data-play="${t.n}" ${canPlay?'':'disabled'} aria-label="Ya está sonando: ${esc(t.t)}"><span class="big">▶</span></button><button type="button" class="unload" data-unload="${k}">Quitar</button>`}
-  else if(ni>=0){const nt=tr[ni],can=!live;
+  if(cued)act=`<button type="button" class="nx go playbtn" data-play="${t.n}" data-k="${k}" aria-label="Ya está sonando: ${esc(t.t)}"><span class="big">▶</span></button><button type="button" class="unload" data-unload="${k}">Quitar</button>`;
+  else if(ni!=null&&ni>=0){const nt=tr[ni],can=isFree;
     act=`<button type="button" class="nx${can?' go':''}" data-cue="${nt.n}" data-k="${k}" ${can?'':'disabled'} aria-label="${can?'Cargar en el plato '+(k+1)+': ':'Después en este plato: '}${esc(nt.t)}">${cover(nt)}<span><small>nº ${nt.n}</small><b>${esc(nt.t)}</b><span class="p2">${rpmTag(nt.c,'sm')} <strong>${pz(nt)}</strong> · ${esc(nt.a)}</span></span></button>`}
   else act='<div class="dempty">No quedan temas para este plato.</div>';
-  return {live,cued,ended:!cued&&!live&&!!t,html:`<h3><span>Plato ${k+1}${t?` <b class="dn">nº ${t.n}</b>`:''}</span><em>${status}</em></h3>
+  return {live:isLive,cued,ended:!cued&&!isLive&&!!t,html:`<h3><span>Plato ${k+1}${t?` <b class="dn">nº ${t.n}</b>`:''}</span><em>${status}</em></h3>
 <div class="now">${t?`<div class="row"><div class="t">${esc(t.t)}</div><span class="badges">${rpmTag(t.c,cued&&prevRpm&&prevRpm!==rpmOf(t.c)?'chg':'')}<span class="pos">${pz(t)}</span></span></div><div class="a">${esc(t.a)}</div><div class="dd">${esc(t.d)}</div>`:'<div class="dempty">Aún no ha sonado nada en este plato.</div>'}</div>
 <div class="plat" aria-hidden="true"><div class="lab">${lab}</div></div>
 <div class="dinfo">${act}</div>`};
@@ -480,16 +486,18 @@ $('decks').addEventListener('click',e=>safe(()=>{
   const cues=C();
   const c=e.target.closest('button[data-cue]');if(c&&!c.disabled){cues[+c.dataset.k]=+c.dataset.cue;saveCues();renderDecks();return}
   const u=e.target.closest('button[data-unload]');if(u){delete cues[+u.dataset.unload];saveCues();renderDecks();return}
-  const p=e.target.closest('button[data-play]');if(p&&!p.disabled){const n=+p.dataset.play,pc=clone(cues);for(const k in cues)if(+cues[k]===n)delete cues[k];
-    const tr=all(),i=tr.findIndex(t=>t.n===n),o=(i+1)%2;
-    if(i>=0){const sd=new Set(st(cur).done);sd.add(n);for(let j=i+1;j<tr.length;j++)if(j%2===o&&!sd.has(tr[j].n)){cues[o]=tr[j].n;break}}
-    toggle(n,pc)}
+  const p=e.target.closest('button[data-play]');if(p&&!p.disabled)toggle(+p.dataset.play);
 }));
 $('dundo').addEventListener('click',undo);
+function tapRow(n){const sv=st(cur);if(sv.done.includes(n))return toggle(n);
+  const tr=all(),P=plan(tr,new Set(sv.done)),t=tr.find(x=>x.n===n);hist.push({id:cur,done:sv.done.slice(),cues:clone(sv.cues),dk:clone(sv.dk)});
+  sv.cues={};sv.cues[P.f]=n;saveCues();update();toast('Plato '+(P.f+1)+' · nº '+n+': '+t.t)}
 function toggle(n,pc){
   const sv=st(cur),i=sv.done.indexOf(n),on=i<0;
-  hist.push({id:cur,done:sv.done.slice(),cues:pc||clone(sv.cues)});
-  on?sv.done.push(n):sv.done.splice(i,1);sv.t=Date.now();
+  hist.push({id:cur,done:sv.done.slice(),cues:pc||clone(sv.cues),dk:clone(sv.dk)});
+  if(on){const tr=all(),P=plan(tr,new Set(sv.done)),k=P.f;sv.dk=sv.dk||{};sv.dk[n]=k;sv.cues=sv.cues||{};for(const q in sv.cues)if(+sv.cues[q]===n)delete sv.cues[q];
+    sv.done.push(n);const P2=plan(tr,new Set(sv.done));delete sv.cues[k];if(P2.Q.length)sv.cues[P2.f]=tr[P2.Q[0]].n}
+  else sv.done.splice(i,1);sv.t=Date.now();
   saveLocal(cur);push(cur);
   const li=$('r-'+n);
   if(li&&!boxView){li.classList.toggle('on',on);li.firstChild.setAttribute('aria-pressed',on);
@@ -499,7 +507,7 @@ function toggle(n,pc){
 }
 function safe(f){try{f()}catch(err){toast('Error: '+(err&&err.message||err))}}
 function toast(m,noUndo,ms){try{const h=document.querySelector('header').getBoundingClientRect().bottom,tb=document.querySelector('.tools').getBoundingClientRect().bottom;$('toast').style.top=Math.max(h,$('view').hidden?h:tb)+8+'px'}catch(e){}$('tmsg').textContent=m;$('tundo').hidden=!!noUndo;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),ms||1500)}
-function undo(){const h=hist.pop();if(!h)return;state[h.id].cues=h.cues||{};state[h.id].done=h.done;state[h.id].t=Date.now();saveLocal(h.id);push(h.id);cur=h.id;render();$('toast').classList.remove('show')}
+function undo(){const h=hist.pop();if(!h)return;state[h.id].cues=h.cues||{};state[h.id].done=h.done;if(h.dk)state[h.id].dk=h.dk;state[h.id].t=Date.now();saveLocal(h.id);push(h.id);cur=h.id;render();$('toast').classList.remove('show')}
 function show(p){for(const id of['gen','manage'])$(id).hidden=id!==p;$('view').hidden=p==='gen';$('nbar').hidden=!!p;menu(false);lmenu(false);if(p)scrollTo(0,0)}
 function menu(open){$('menu').hidden=!open;$('more').setAttribute('aria-expanded',open);if(open){$('start').value=META.start[cur]||'';const nf=Object.values(TRK).filter(x=>(x.tr||[]).length).length;$('datainfo').textContent=`Fichas de Discogs ${nf}/${COLL.rows.length} · Portadas ${Object.keys(D.covers).length} · Versión ${BUILD_AT}`}}
 function select(id){cur=id;compact=false;document.body.classList.remove('compact');try{localStorage.setItem(KEY+'tab',cur)}catch(e){}hist=[];show(null);render();scrollTo(0,0)}
@@ -559,7 +567,7 @@ $('list').addEventListener('pointerdown',e=>{const b=e.target.closest('button[da
 for(const ev of['pointerup','pointercancel','pointerleave'])$('list').addEventListener(ev,()=>clearTimeout(lpT));
 $('list').addEventListener('pointermove',e=>{if(lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10)clearTimeout(lpT)});
 $('list').addEventListener('contextmenu',e=>{if(e.target.closest('button[data-ek]'))e.preventDefault()});
-$('list').addEventListener('click',e=>safe(()=>{const b=e.target.closest('button[data-n]');if(!b)return;if(lpDone){lpDone=false;return}toggle(+b.dataset.n)}));
+$('list').addEventListener('click',e=>safe(()=>{const b=e.target.closest('button[data-n]');if(!b)return;if(lpDone){lpDone=false;return}tapRow(+b.dataset.n)}));
 $('next').addEventListener('click',()=>safe(()=>{const n=$('next').dataset.n;if(n)toggle(+n)}));
 const tgSync=()=>{$('tbhide').setAttribute('aria-pressed',$('hide').checked);$('tbwake').setAttribute('aria-pressed',$('wake').checked);$('tbbig').setAttribute('aria-pressed',$('bigf').checked)};
 for(const [b,i] of [['tbhide','hide'],['tbwake','wake'],['tbbig','bigf']])$(b).addEventListener('click',()=>{const c=$(i);c.checked=!c.checked;c.dispatchEvent(new Event('change'));tgSync();if(i==='wake'&&c.checked)toast('Pantalla siempre encendida',true,1500)});
@@ -569,7 +577,7 @@ tgSync();
 $('undo').addEventListener('click',undo);$('tundo').addEventListener('click',undo);
 $('reset').addEventListener('click',()=>{menu(false);const d=$('dlg');d.classList.add('show');d.scrollIntoView({block:'center'});$('dno').focus()});
 $('dno').addEventListener('click',()=>{$('dlg').classList.remove('show');$('reset').focus()});
-$('dyes').addEventListener('click',()=>safe(()=>{hist.push({id:cur,done:st(cur).done.slice(),cues:clone(st(cur).cues)});state[cur]={done:[],t:Date.now(),cues:{}};saveLocal(cur);push(cur);$('dlg').classList.remove('show');render();scrollTo(0,0);toast('Lista desmarcada',false,3000)}));
+$('dyes').addEventListener('click',()=>safe(()=>{hist.push({id:cur,done:st(cur).done.slice(),cues:clone(st(cur).cues),dk:clone(st(cur).dk)});state[cur]={done:[],t:Date.now(),cues:{},dk:{}};saveLocal(cur);push(cur);$('dlg').classList.remove('show');render();scrollTo(0,0);toast('Lista desmarcada',false,3000)}));
 $('boxbtn').addEventListener('click',()=>safe(()=>{boxView=!boxView;render()}));
 
 /* ---- Mis setlists ---- */
@@ -612,7 +620,7 @@ function doImport(txt){const d=parseExport(txt);let n=0,same=0,last=null;
   let ns=0;
   saveLists();for(const l of custom)pushList(l);
   if(d.meta&&(d.meta.t||0)>(META.t||0)){META={names:{...(d.meta.names||{})},hidden:[...(d.meta.hidden||[])],order:[...(d.meta.order||[])],start:{...(d.meta.start||{})},rpm:{...(d.meta.rpm||{})},en:{...(d.meta.en||{})},t:d.meta.t};lsSet('meta',META);dbSet('meta/prefs',clone(META))}
-  for(const id in (d.sets||{})){const v=d.sets[id];if(v&&(v.t||0)>(st(id).t||0)){state[id]={done:[...(v.done||[])],t:v.t,cues:clone(v.cues)};saveLocal(id);push(id);ns++}}
+  for(const id in (d.sets||{})){const v=d.sets[id];if(v&&(v.t||0)>(st(id).t||0)){state[id]={done:[...(v.done||[])],t:v.t,cues:clone(v.cues),dk:clone(v.dk)};saveLocal(id);push(id);ns++}}
   renderManage();renderTabs();if(last&&!last.deleted&&allLists().some(l=>l.id===last.id))select(last.id);else{show(null);render()}
   $('mstatus').textContent=(n?`Importada${n>1?'s':''} ${n} lista${n>1?'s':''}`:'Ninguna lista nueva')+(same?` · ${same} ya estaba${same>1?'n':''} al día`:'')+(ns?` · marcas de ${ns} lista${ns>1?'s':''}`:'')+'.'}
 $('mexp').addEventListener('click',()=>{show(null);render();openPanel('exp');scrollTo(0,0)});
@@ -771,7 +779,7 @@ render();
   try{const ms=await db.doc(base()+'meta/prefs').get();if(ms.exists){const v=ms.data();if((v.t||0)>(META.t||0)){META={names:{...(v.names||{})},hidden:[...(v.hidden||[])],order:[...(v.order||[])],start:{...(v.start||{})},rpm:{...(v.rpm||{})},en:{...(v.en||{})},t:v.t};lsSet('meta',META)}else if((META.t||0)>(v.t||0))dbSet('meta/prefs',META)}else if(META.t)dbSet('meta/prefs',META)}catch(e){}
   try{const cs=await db.doc(base()+'meta/coll').get();if(cs.exists){const v=cs.data();if((v.t||0)>(COLL.t||0)){COLL=JSON.parse(JSON.stringify(v));lsSet('coll',COLL)}else if((COLL.t||0)>(v.t||0))dbSet('meta/coll',COLL)}else if(COLL.t)dbSet('meta/coll',COLL)}catch(e){}
   for(const l of allLists()){try{const snap=await db.doc(base()+'sets/'+l.id).get();const sv=st(l.id);
-    if(snap.exists){const v=snap.data();if((v.t||0)>(sv.t||0)){state[l.id]={done:[...v.done],t:v.t,cues:clone(v.cues)};saveLocal(l.id)}else if((sv.t||0)>(v.t||0))push(l.id)}
+    if(snap.exists){const v=snap.data();if((v.t||0)>(sv.t||0)){state[l.id]={done:[...v.done],t:v.t,cues:clone(v.cues),dk:clone(v.dk)};saveLocal(l.id)}else if((sv.t||0)>(v.t||0))push(l.id)}
     else if(sv.t)push(l.id)}catch(e){}}
   render();$('sync').textContent='Guardado en tu cuenta y en este móvil';netInfo();
 }catch(e){}})();
