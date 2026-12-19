@@ -275,6 +275,7 @@ body.big .nx b{font-size:17px}
 .tools #more{font-size:20px;line-height:1;margin-left:0!important;width:100%!important}
 .tools button[data-l]::after{font-size:9.5px;letter-spacing:-.02em}
 .imp .big{min-height:52px;border-radius:12px;border:0;background:var(--red);color:#fff;font:800 17px Archivo,sans-serif;cursor:pointer}
+.deck h3 .dn{color:var(--ink);font-size:1.25em;letter-spacing:0;margin-left:6px}.deck.live h3 .dn{color:var(--red)}
 </style>
 </head>
 <body>
@@ -365,7 +366,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 18:09';
+const IS_PWA=true,BUILD_AT='19/12 18:20';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const VN=v=>String(v||'').toLowerCase().replace(/&/g,'and').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(r[j]+1,q[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=q}return r[b.length]}
@@ -465,7 +466,7 @@ function deckHTML(k,tr,s){
   else if(ni>=0){const nt=tr[ni],can=!live;
     act=`<button type="button" class="nx${can?' go':''}" data-cue="${nt.n}" data-k="${k}" ${can?'':'disabled'} aria-label="${can?'Cargar en el plato '+(k+1)+': ':'Después en este plato: '}${esc(nt.t)}">${cover(nt)}<span><small>nº ${nt.n}</small><b>${esc(nt.t)}</b><span class="p2">${rpmTag(nt.c,'sm')} <strong>${pz(nt)}</strong> · ${esc(nt.a)}</span></span></button>`}
   else act='<div class="dempty">No quedan temas para este plato.</div>';
-  return {live,cued,ended:!cued&&!live&&!!t,html:`<h3><span>Plato ${k+1}</span><em>${status}</em></h3>
+  return {live,cued,ended:!cued&&!live&&!!t,html:`<h3><span>Plato ${k+1}${t?` <b class="dn">nº ${t.n}</b>`:''}</span><em>${status}</em></h3>
 <div class="now">${t?`<div class="row"><div class="t">${esc(t.t)}</div><span class="badges">${rpmTag(t.c,cued&&prevRpm&&prevRpm!==rpmOf(t.c)?'chg':'')}<span class="pos">${pz(t)}</span></span></div><div class="a">${esc(t.a)}</div><div class="dd">${esc(t.d)}</div>`:'<div class="dempty">Aún no ha sonado nada en este plato.</div>'}</div>
 <div class="plat" aria-hidden="true"><div class="lab">${lab}</div></div>
 <div class="dinfo">${act}</div>`};
