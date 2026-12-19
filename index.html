@@ -22,6 +22,8 @@ body{font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-hig
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
 h1{font:900 clamp(26px,7vw,40px)/1.05 Archivo,system-ui,sans-serif;font-stretch:115%;margin:0 0 10px}
 h1 span{color:var(--red)}
+.ver{font:600 11px/1 Archivo,sans-serif;font-stretch:100%;color:var(--mut);margin-left:10px;vertical-align:middle;letter-spacing:0}
+.upd{display:block;width:100%;min-height:40px;margin:0 0 10px;border-radius:12px;border:2px solid var(--red);background:none;color:var(--ink);font:700 14px Archivo,sans-serif;cursor:pointer;touch-action:manipulation}
 .tabs{display:flex;gap:8px;margin-bottom:10px}
 .tabs button{flex:1;min-height:44px;border-radius:22px;border:2px solid var(--line);background:none;color:var(--ink);font:700 15px Archivo,sans-serif}
 .tabs button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
@@ -266,7 +268,8 @@ body.big .nx b{font-size:17px}
 </head>
 <body>
 <header>
-<h1>Mis <span>setlists</span></h1>
+<h1>Mis <span>setlists</span><small class="ver" id="ver"></small></h1>
+<button type="button" class="upd" id="upd" hidden></button>
 <div class="lrow"><button type="button" class="lsel" id="lsel" aria-expanded="false" aria-controls="lmenu"><b id="lname"></b><span aria-hidden="true">▾</span></button><div class="lmenu" id="lmenu" hidden></div></div>
 <div class="bar"><div class="track"><i id="prog"></i></div><span id="count">0 / 0</span></div>
 </header>
@@ -315,6 +318,7 @@ body.big .nx b{font-size:17px}
 <label><input type="checkbox" id="bigf"> Letra grande</label>
 <label for="start">Empiezo a las<input type="time" id="start"></label>
 <button id="mgbtn" type="button">Gestionar listas</button>
+<button id="updbtn" type="button">Buscar actualización</button>
 <button id="reset" type="button" class="danger">Empezar de cero</button>
 <p class="note" id="datainfo"></p>
 </div>
@@ -346,7 +350,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 15:21';
+const IS_PWA=true,BUILD_AT='19/12 15:28';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const rpmOf=c=>rpmInfo(c).v;
 const rpmTag=(c,cls)=>{const I=rpmInfo(c),v=I.v,tap=I.k!=='disc';const txt=v==='?'?'¿33/45?':I.k==='prob'?v+'?':v;const lab=I.k==='disc'?'Velocidad según Discogs: '+v:I.k==='user'?'Velocidad fijada por ti: '+v+'. Toca para cambiarla':I.k==='prob'?'Velocidad probable '+v+', sin confirmar. Toca para fijarla':'Velocidad sin confirmar. Toca para fijarla';return `<span class="rpm r${v==='45'||v==='33/45'?'45':v==='33'?'33':'x'}${I.k==='user'?' user':''}${I.k==='prob'?' prob':''}${cls?' '+cls:''}"${tap?` data-rpm="${esc(c)}" role="button"`:''} aria-label="${esc(lab)}">${esc(txt)}</span>`};
@@ -559,6 +563,17 @@ $('mexp').addEventListener('click',()=>safe(doExport));
 $('mimp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{doImport(String(rd.result))}catch(err){$('mstatus').textContent=err.message}};rd.readAsText(f);e.target.value=''});
 $('mpaste').addEventListener('click',async()=>{try{doImport(await navigator.clipboard.readText())}catch(err){$('mstatus').textContent=err&&err.message&&!/denied|allowed/i.test(err.message)?err.message:'No puedo leer el portapapeles. Usa «Importar listas».'}});
 $('mrestore').addEventListener('click',()=>safe(()=>{META.hidden=[];saveMeta();renderManage();renderTabs();$('mstatus').textContent='Listas originales recuperadas.'}));
+
+/* ---- Versión y actualización ---- */
+$('ver').textContent='v '+BUILD_AT;$('updbtn').hidden=!IS_PWA;
+async function hardReload(){try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}
+async function checkUpd(manual){if(!IS_PWA)return;if(!navigator.onLine){if(manual)toast('Sin conexión',true,2000);return}
+  try{const t=await(await fetch('index.html?t='+Date.now(),{cache:'no-store'})).text();const m=t.match(/BUILD_AT='([^']+)'/);
+    if(m&&m[1]!==BUILD_AT){if(manual)return hardReload();$('upd').textContent='Nueva versión '+m[1]+' · Actualizar';$('upd').hidden=false}
+    else if(manual)toast('Ya tienes la última versión',true,2000)}catch(e){if(manual)toast('No he podido comprobarlo',true,2000)}}
+$('upd').addEventListener('click',hardReload);
+$('updbtn').addEventListener('click',()=>{menu(false);checkUpd(true)});
+if(IS_PWA){checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()})}
 
 /* ---- Colección (CSV) ---- */
 function collInfo(){$('collinfo').textContent=`${COLL.rows.length} discos · ${COLL.name}`}
