@@ -110,7 +110,7 @@ li.on .ph{opacity:.3}
 .status{margin-top:12px;font-weight:700;color:var(--ink);min-height:1.4em}
 .status.err{color:var(--red)}
 
-.fk{display:inline-block;font:800 11px Archivo,sans-serif;letter-spacing:.06em;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px;background:rgba(255,255,255,.12);color:var(--ink)}.fk.fn{background:var(--red);color:#fff}.fk.fj{background:#fff;color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.leg{margin:0 0 6px}.leg .fk{margin:0 6px 0 0;font-size:13px;padding:3px 8px}
+.fk{display:inline-block;font:800 11px Archivo,sans-serif;letter-spacing:.06em;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px;background:rgba(255,255,255,.12);color:var(--ink)}.fk.fn{background:var(--red);color:#fff}.fk.fj{background:#fff;color:var(--red)}.leg{margin:0 0 6px}.leg .fk{margin:0 6px 0 0;font-size:13px;padding:3px 8px}
 .box .fold{font:900 15px Archivo,sans-serif;letter-spacing:.08em;margin:18px 0 4px;padding:6px 10px;border-radius:8px;background:var(--bg2);display:flex;justify-content:space-between}.box .fold em{font-style:normal;color:var(--red)}
 .box li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
 .box .bt{font-weight:800;line-height:1.2}
@@ -362,7 +362,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 20:38',APP_VER='5.4';
+const IS_PWA=true,BUILD_AT='19/12 20:40',APP_VER='5.5';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const VN=v=>String(v||'').toLowerCase().replace(/&/g,'and').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(r[j]+1,q[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=q}return r[b.length]}
