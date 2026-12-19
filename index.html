@@ -65,6 +65,7 @@ li .p.long{font-size:12px;min-width:0;max-width:88px;white-space:normal}
 li.on button{color:var(--done)}
 li.on .t{text-decoration:line-through}
 li.on img{opacity:.3;filter:grayscale(1)}
+li.skip button{opacity:.45}
 li.on .p{border-color:var(--red);background:var(--red);color:#fff}
 li.on .o{color:var(--done)}
 li.cur button{box-shadow:inset 4px 0 0 var(--red)}
@@ -310,7 +311,6 @@ body.big .nx b{font-size:17px}
 <section class="panel" id="manage" hidden aria-labelledby="mh">
 <h3 id="mh">Gestionar listas</h3>
 <ul class="mlist" id="mlist"></ul>
-<div class="acts"><button type="button" id="mexp">Exportar listas</button><button type="button" id="mpaste">Importar listas</button></div>
 <div class="acts"><button type="button" id="mrestore" hidden>Recuperar las listas originales borradas</button><button type="button" class="go" id="mclose">Hecho</button></div>
 <div class="status" id="mstatus" role="status" aria-live="polite"></div>
 </section>
@@ -328,11 +328,7 @@ body.big .nx b{font-size:17px}
 <div class="menu imp" id="imppanel" hidden><b class="ph">Importar listas</b><textarea id="imptxt" rows="3" placeholder="Mantén pulsado aquí › Pegar" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" id="imppaste" class="go big">Pegar e importar</button><div class="r2"><button type="button" id="impgo">Importar texto</button><label class="filebtn">Desde archivo<input type="file" id="impfile" accept=".txt,.json,text/plain,application/json,public.plain-text,public.json"></label></div><p class="note" id="impmsg" role="status"></p></div>
 <div class="menu imp" id="exppanel" hidden><b class="ph">Exportar listas</b><div class="r2"><button type="button" id="expcopy" class="go">Copiar</button><button type="button" id="expsave">Guardar archivo</button></div><textarea id="exptxt" rows="3" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Listas exportadas"></textarea><p class="note" id="expmsg" role="status"></p></div>
 <div class="menu" id="menu" hidden>
-<label hidden><input type="checkbox" id="hide"> Ocultar pinchados</label>
-<label hidden><input type="checkbox" id="wake"> Pantalla siempre encendida</label>
 <p class="note" id="wakemsg"></p>
-<label hidden><input type="checkbox" id="bigf"> Letra grande</label>
-<label for="start">Empiezo a las<input type="time" id="start"></label>
 <button id="mgbtn" type="button">Gestionar listas</button>
 <button id="updbtn" type="button">Buscar actualización</button>
 <button id="reset" type="button" class="danger">Empezar de cero</button>
@@ -366,7 +362,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 20:13';
+const IS_PWA=true,BUILD_AT='19/12 20:23';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const VN=v=>String(v||'').toLowerCase().replace(/&/g,'and').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(r[j]+1,q[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=q}return r[b.length]}
@@ -389,7 +385,7 @@ const state={};
 const st=id=>state[id]||(state[id]=lsGet(id,null)||{done:[],t:0});
 let hist=[],db=null,uid=null,tt,boxView=false;
 let META=lsGet('meta',null)||{names:{},hidden:[],order:[],t:0};
-META.start=META.start||{};META.rpm=META.rpm||{};META.en=META.en||{};
+META.rpm=META.rpm||{};META.en=META.en||{};
 const saveMeta=()=>{META.t=Date.now();lsSet('meta',META);dbSet('meta/prefs',JSON.parse(JSON.stringify(META)))};
 const allLists=()=>{const ls=[...BUILT.filter(l=>!META.hidden.includes(l.id)).map(l=>META.names[l.id]?{...l,name:META.names[l.id]}:l),...custom.filter(l=>!l.deleted)];
   const o=META.order||[];return ls.map((l,i)=>[l,o.indexOf(l.id)<0?1e6+i:o.indexOf(l.id)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])};
@@ -403,10 +399,7 @@ const push=id=>dbSet('sets/'+id,{done:st(id).done,t:st(id).t,cues:st(id).cues||{
 const C=()=>st(cur).cues||(st(cur).cues={});
 const saveCues=()=>{st(cur).t=Date.now();saveLocal(cur);push(cur)};
 const clone=o=>JSON.parse(JSON.stringify(o||{}));
-const pm=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(x).trim());return m?(+m[1])*60+(+m[2]):null};
 const fm=x=>{x=((x%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
-function blockTimes(l){const st0=META.start[l.id];if(!st0)return l.blocks.map(b=>b.time||'');let t=pm(st0);
-  return l.blocks.map(b=>{const p=String(b.time||'').split(/\s*[–-]\s*/);let a=pm(p[0]||''),z=pm(p[1]||''),d=(a!=null&&z!=null)?((z-a+1440)%1440):null;if(!d)d=Math.round(b.tracks.length*3.1);const r=fm(t)+'–'+fm(t+d);t+=d;return r})}
 const saveLists=()=>lsSet('lists',custom);
 const pushList=l=>dbSet('lists/'+l.id,JSON.parse(JSON.stringify(l)));
 const initials=s=>String(s||'?').replace(/^(the|los|las|el|la)\s+/i,'').trim().slice(0,2).toUpperCase();
@@ -426,7 +419,7 @@ function render(){
   const l=list(),s=new Set(st(cur).done);
   const m=$('meta');if(l.prompt){m.hidden=false;m.textContent='Pedido: '+l.prompt}else m.hidden=true;
   if(boxView){renderBox();update();return}
-  const bt=blockTimes(l);const bDesc=x=>String(x).replace(/\s*\(\s*energ[ií]a\s*([^)]*)\)/i,' ⚡$1').replace(/\benerg[ií]a\s*/gi,'⚡').toUpperCase();
+  const bDesc=x=>String(x).replace(/\s*\(\s*energ[ií]a\s*([^)]*)\)/i,' ⚡$1').replace(/\benerg[ií]a\s*/gi,'⚡').toUpperCase();
   $('list').innerHTML=l.blocks.map((b,bi)=>{
     const n=b.tracks.filter(t=>s.has(t.n)).length;
     return `<section><h2><span>${esc(b.name.toUpperCase())}</span><em>${n}/${b.tracks.length}</em></h2>${b.desc?`<p class="desc">${esc(bDesc(b.desc))}</p>`:''}<ul>${b.tracks.map(t=>`<li class="${s.has(t.n)?'on':''}" id="r-${t.n}"><button type="button" data-n="${t.n}" data-ek="${esc(t.c+'|'+t.p)}" aria-pressed="${s.has(t.n)}"><span class="num">${t.n}</span>${cover(t)}<span><span class="t">${esc(t.t)}</span><br><span class="a">${esc(t.a)}</span><br><span class="d">${esc(t.d)}</span>${t.o?`<br><span class="o">${esc(t.o)}</span>`:''}</span><span class="pcol"><span class="p${String(t.p).length>4?' long':''}${vc(t)}"${vl(t)}>${pz(t)}</span>${rpmTag(t.c,'sm')}${enTag(t)}</span></button></li>`).join('')}</ul></section>`}).join('');
@@ -444,6 +437,7 @@ function update(){
   $('count').textContent=done+' / '+tr.length;$('prog').style.width=(tr.length?100*done/tr.length:0)+'%';
   const P=plan(tr,s),nx=P.Q.length?tr[P.Q[0]]:null;
   document.querySelectorAll('li.cur').forEach(e=>e.classList.remove('cur'));
+  {let mx=-1;tr.forEach((t,i)=>{if(s.has(t.n))mx=i});tr.forEach((t,i)=>{const e=$('r-'+t.n);if(e)e.classList.toggle('skip',!s.has(t.n)&&i<mx&&!(nx&&nx.n===t.n))})}
   if(nx){$('r-'+nx.n)?.classList.add('cur');$('next').className='next';$('next').setAttribute('aria-label','Marcar como pinchado: '+nx.t);$('next').innerHTML=`${cover(nx)}<span><small>Siguiente · nº ${nx.n}</small><b>${esc(nx.t)}</b><span class="nrow"><span class="pos${vc(nx)}">${pz(nx)}</span>${rpmTag(nx.c)}<span class="na">${esc(nx.a)} · ${esc(nx.d)}</span></span></span><span class="ok" aria-hidden="true">✓</span>`;$('next').dataset.n=nx.n}
   else{$('next').className='next fin';$('next').removeAttribute('aria-label');$('next').innerHTML='¡Fin del setlist!';delete $('next').dataset.n}
   $('boxbtn').setAttribute('aria-pressed',boxView);renderDecks();$('boxbtn').innerHTML=boxView?IC.list:IC.box;$('boxbtn').setAttribute('aria-label',boxView?'Ver setlist':'Ver caja');$('boxbtn').dataset.l=boxView?'Lista':'Caja';$('boxbtn').title=boxView?'Ver setlist':'Ver caja';
@@ -481,7 +475,7 @@ function deckHTML(k,tr,s){
 function renderDecks(){
   $('dgrid').classList.toggle('sw',!!META.swap);
   const s=new Set(st(cur).done),tr=all(),done=tr.filter(t=>s.has(t.n)).length;
-  $('dname').textContent=list().name;$('dcount').textContent=done+' / '+tr.length;$('dprog').style.width=(tr.length?100*done/tr.length:0)+'%';
+  {const P=plan(tr,s),i=P.L>=0?P.L:(P.Q.length?P.Q[0]:-1),bk=i>=0?list().blocks.find(b=>b.tracks.includes(tr[i])):null;$('dname').textContent=list().name+(bk?' · '+bk.name.toUpperCase():'')}$('dcount').textContent=done+' / '+tr.length;$('dprog').style.width=(tr.length?100*done/tr.length:0)+'%';
   for(const k of[0,1]){const d=deckHTML(k,tr,s);const el=$('deck'+k);el.innerHTML=d.html;el.classList.toggle('live',d.live);el.classList.toggle('cued',d.cued);el.classList.toggle('ended',d.ended)}
 }
 $('decks').addEventListener('click',e=>safe(()=>{
@@ -512,7 +506,7 @@ function safe(f){try{f()}catch(err){toast('Error: '+(err&&err.message||err))}}
 function toast(m,noUndo,ms){try{const h=document.querySelector('header').getBoundingClientRect().bottom,tb=document.querySelector('.tools').getBoundingClientRect().bottom;$('toast').style.top=Math.max(h,$('view').hidden?h:tb)+8+'px'}catch(e){}$('tmsg').textContent=m;$('tundo').hidden=!!noUndo;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),ms||1500)}
 function undo(){const h=hist.pop();if(!h)return;state[h.id].cues=h.cues||{};state[h.id].done=h.done;if(h.dk)state[h.id].dk=h.dk;state[h.id].t=Date.now();saveLocal(h.id);push(h.id);cur=h.id;render();$('toast').classList.remove('show')}
 function show(p){for(const id of['gen','manage'])$(id).hidden=id!==p;$('view').hidden=p==='gen';$('nbar').hidden=!!p;menu(false);lmenu(false);if(p)scrollTo(0,0)}
-function menu(open){$('menu').hidden=!open;$('more').setAttribute('aria-expanded',open);if(open){$('start').value=META.start[cur]||'';const nf=Object.values(TRK).filter(x=>(x.tr||[]).length).length;$('datainfo').textContent=`Fichas de Discogs ${nf}/${COLL.rows.length} · Portadas ${Object.keys(D.covers).length} · Versión ${BUILD_AT}`}}
+function menu(open){$('menu').hidden=!open;$('more').setAttribute('aria-expanded',open);if(open){const nf=Object.values(TRK).filter(x=>(x.tr||[]).length).length;$('datainfo').textContent=`Fichas de Discogs ${nf}/${COLL.rows.length} · Portadas ${Object.keys(D.covers).length} · Versión ${BUILD_AT}`}}
 function select(id){cur=id;compact=false;document.body.classList.remove('compact');try{localStorage.setItem(KEY+'tab',cur)}catch(e){}hist=[];show(null);render();scrollTo(0,0)}
 
 $('lsel').addEventListener('click',()=>lmenu($('lmenu').hidden));
@@ -523,7 +517,6 @@ function setLand(){let L;const o=screen.orientation&&screen.orientation.type;if(
   document.documentElement.classList.toggle('land',!!L&&innerWidth>innerHeight&&Math.min(innerWidth,innerHeight)<=560&&!ed)}
 for(const ev of['resize','orientationchange','focusin','focusout'])addEventListener(ev,()=>setTimeout(setLand,60));try{screen.orientation&&screen.orientation.addEventListener('change',()=>setTimeout(setLand,60))}catch(e){}setLand();
 document.addEventListener('click',e=>{if(!$('lmenu').hidden&&!e.target.closest('.lrow'))lmenu(false)});
-$('start').addEventListener('change',e=>safe(()=>{const v=e.target.value;if(v)META.start[cur]=v;else delete META.start[cur];saveMeta();render()}));
 let compact=false;addEventListener('scroll',()=>{const y=scrollY;if(!compact&&y>90){compact=true;document.body.classList.add('compact')}else if(compact&&y<8){compact=false;document.body.classList.remove('compact')}},{passive:true});
 document.addEventListener('click',e=>{const q=e.target.closest('[data-en]');if(!q)return;e.preventDefault();e.stopPropagation();safe(()=>{const k=q.dataset.en,v=META.en[k]||0;if(v>=3)delete META.en[k];else META.en[k]=v+1;saveMeta();render();toast(META.en[k]?'Energía '+META.en[k]+' de 3':'Energía sin marcar',true)})},true);
 document.addEventListener('click',e=>{const r=e.target.closest('[data-rpm]');if(!r)return;e.preventDefault();e.stopPropagation();safe(()=>{const c=r.dataset.rpm,v=META.rpm[c];if(!v)META.rpm[c]='33';else if(v==='33')META.rpm[c]='45';else delete META.rpm[c];saveMeta();render();const row=byId()[c];toast((row?row[2]+': ':'')+(META.rpm[c]?META.rpm[c]+' rpm':'sin confirmar'),true)})},true);
@@ -532,9 +525,6 @@ let wl=null,wakeWarned=false;const wantWake=()=>lsGet('wake',true);
 async function wake(){if(!wantWake()||document.hidden)return;if(wl&&!wl.released)return;
   try{if(!('wakeLock' in navigator))throw 0;wl=await navigator.wakeLock.request('screen');$('wakemsg').textContent=''}
   catch(e){$('wakemsg').textContent='Este visor no deja mantenerla encendida. En el iPhone: Ajustes › Pantalla y brillo › Bloqueo automático › Nunca.';if(!wakeWarned&&e&&e.name!=='NotAllowedError'){wakeWarned=true;toast('Pon Bloqueo automático en «Nunca» para que no se apague',true,4000)}}}
-$('wake').checked=wantWake();
-$('bigf').checked=!!lsGet('big',false);document.body.classList.toggle('big',$('bigf').checked);
-$('bigf').addEventListener('change',e=>{lsSet('big',e.target.checked);document.body.classList.toggle('big',e.target.checked)});
 $('sendbtn').innerHTML=IC.exp;$('sendbtn').title='Exportar';$('sendbtn').setAttribute('aria-label','Exportar listas');$('impbtn').innerHTML=IC.imp;
 function impDone(txt){const m=$('impmsg');try{doImport(txt);const r=$('mstatus').textContent||'Listas importadas';$('imptxt').value='';m.textContent='✓ '+r;$('imppanel').hidden=false;$('imppanel').scrollIntoView({block:'nearest'});toast(r,true,3000)}
   catch(err){m.textContent=err&&err.message&&/^(Eso|Falta)/.test(err.message)?err.message:'No se ha podido importar: '+(err&&err.message||err)}}
@@ -559,7 +549,6 @@ $('expsave').addEventListener('click',async()=>{const txt=dump(),fn='mis-setlist
   if(IS_PWA){try{const f=new File([txt],fn,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mis setlists'});m.textContent='Archivo listo: '+fn;return}}catch(e){if(e&&e.name==='AbortError')return}
     try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();m.textContent='Archivo descargado: '+fn;return}catch(e){}}
   m.textContent='No se ha podido guardar el archivo. Usa Copiar.'});
-$('wake').addEventListener('change',e=>{lsSet('wake',e.target.checked);if(e.target.checked)wake();else{try{wl&&wl.release()}catch(x){}wl=null;$('wakemsg').textContent=''}});
 document.addEventListener('visibilitychange',wake);document.addEventListener('click',wake);wake();
 /* conexión */
 function netInfo(){const f=$('sync');f.querySelector('.off')?.remove();if(!navigator.onLine)f.insertAdjacentHTML('afterbegin','<span class="off">Sin conexión · todo sigue funcionando</span><br>')}
@@ -572,11 +561,12 @@ $('list').addEventListener('pointermove',e=>{if(lpXY&&Math.hypot(e.clientX-lpXY[
 $('list').addEventListener('contextmenu',e=>{if(e.target.closest('button[data-ek]'))e.preventDefault()});
 $('list').addEventListener('click',e=>safe(()=>{const b=e.target.closest('button[data-n]');if(!b)return;if(lpDone){lpDone=false;return}tapRow(+b.dataset.n)}));
 $('next').addEventListener('click',()=>safe(()=>{const n=$('next').dataset.n;if(n)toggle(+n)}));
-const tgSync=()=>{$('tbhide').setAttribute('aria-pressed',$('hide').checked);$('tbwake').setAttribute('aria-pressed',$('wake').checked);$('tbbig').setAttribute('aria-pressed',$('bigf').checked)};
-for(const [b,i] of [['tbhide','hide'],['tbwake','wake'],['tbbig','bigf']])$(b).addEventListener('click',()=>{const c=$(i);c.checked=!c.checked;c.dispatchEvent(new Event('change'));tgSync();if(i==='wake'&&c.checked)toast('Pantalla siempre encendida',true,1500)});
-$('hide').addEventListener('change',e=>{$('list').classList.toggle('hide',e.target.checked);try{localStorage.setItem(KEY+'hide',e.target.checked?'1':'')}catch(e){}});
-try{if(localStorage.getItem(KEY+'hide')){$('hide').checked=true;$('list').classList.add('hide')}}catch(e){}
-tgSync();
+const lsHide=()=>{try{return !!localStorage.getItem(KEY+'hide')}catch(e){return false}};
+const TG={tbhide:[lsHide,v=>{$('list').classList.toggle('hide',v);try{localStorage.setItem(KEY+'hide',v?'1':'')}catch(e){}}],
+  tbwake:[wantWake,v=>{lsSet('wake',v);if(v){wake();toast('Pantalla siempre encendida',true,1500)}else{try{wl&&wl.release()}catch(x){}wl=null;$('wakemsg').textContent=''}}],
+  tbbig:[()=>!!lsGet('big',false),v=>{lsSet('big',v);document.body.classList.toggle('big',v)}]};
+for(const id in TG){const [g,set]=TG[id];$(id).setAttribute('aria-pressed',g());if(id!=='tbwake')set(g());
+  $(id).addEventListener('click',()=>{const v=!g();set(v);$(id).setAttribute('aria-pressed',v)})}
 $('undo').addEventListener('click',undo);$('tundo').addEventListener('click',undo);
 $('reset').addEventListener('click',()=>{menu(false);const d=$('dlg');d.classList.add('show');d.scrollIntoView({block:'center'});$('dno').focus()});
 $('dno').addEventListener('click',()=>{$('dlg').classList.remove('show');$('reset').focus()});
@@ -622,12 +612,10 @@ function doImport(txt){const d=parseExport(txt);let n=0,same=0,last=null;
     if(i<0){custom.push(r);if(!r.deleted){n++;last=r}}else if((r.t||0)>(custom[i].t||0)){custom[i]=r;if(!r.deleted){n++;last=r}}else if(!r.deleted){same++;last=last||custom[i]}}
   let ns=0;
   saveLists();for(const l of custom)pushList(l);
-  if(d.meta&&(d.meta.t||0)>(META.t||0)){META={names:{...(d.meta.names||{})},hidden:[...(d.meta.hidden||[])],order:[...(d.meta.order||[])],start:{...(d.meta.start||{})},rpm:{...(d.meta.rpm||{})},en:{...(d.meta.en||{})},swap:!!d.meta.swap,t:d.meta.t};lsSet('meta',META);dbSet('meta/prefs',clone(META))}
+  if(d.meta&&(d.meta.t||0)>(META.t||0)){META={names:{...(d.meta.names||{})},hidden:[...(d.meta.hidden||[])],order:[...(d.meta.order||[])],rpm:{...(d.meta.rpm||{})},en:{...(d.meta.en||{})},swap:!!d.meta.swap,t:d.meta.t};lsSet('meta',META);dbSet('meta/prefs',clone(META))}
   for(const id in (d.sets||{})){const v=d.sets[id];if(v&&(v.t||0)>(st(id).t||0)){state[id]={done:[...(v.done||[])],t:v.t,cues:clone(v.cues),dk:clone(v.dk)};saveLocal(id);push(id);ns++}}
   renderManage();renderTabs();if(last&&!last.deleted&&allLists().some(l=>l.id===last.id))select(last.id);else{show(null);render()}
   $('mstatus').textContent=(n?`Importada${n>1?'s':''} ${n} lista${n>1?'s':''}`:'Ninguna lista nueva')+(same?` · ${same} ya estaba${same>1?'n':''} al día`:'')+(ns?` · marcas de ${ns} lista${ns>1?'s':''}`:'')+'.'}
-$('mexp').addEventListener('click',()=>{show(null);render();openPanel('exp');scrollTo(0,0)});
-$('mpaste').addEventListener('click',()=>{show(null);render();openPanel('imp');scrollTo(0,0)});
 $('mrestore').addEventListener('click',()=>safe(()=>{META.hidden=[];saveMeta();renderManage();renderTabs();$('mstatus').textContent='Listas originales recuperadas.'}));
 
 /* ---- Versión y actualización ---- */
@@ -779,7 +767,7 @@ render();
       if(i<0)custom.push(JSON.parse(JSON.stringify(r)));else if((r.t||0)>(custom[i].t||0))custom[i]=JSON.parse(JSON.stringify(r))}
     for(const l of custom)if(!remote[l.id]||(l.t||0)>(remote[l.id].t||0))pushList(l);
     saveLists()}catch(e){}
-  try{const ms=await db.doc(base()+'meta/prefs').get();if(ms.exists){const v=ms.data();if((v.t||0)>(META.t||0)){META={names:{...(v.names||{})},hidden:[...(v.hidden||[])],order:[...(v.order||[])],start:{...(v.start||{})},rpm:{...(v.rpm||{})},en:{...(v.en||{})},swap:!!v.swap,t:v.t};lsSet('meta',META)}else if((META.t||0)>(v.t||0))dbSet('meta/prefs',META)}else if(META.t)dbSet('meta/prefs',META)}catch(e){}
+  try{const ms=await db.doc(base()+'meta/prefs').get();if(ms.exists){const v=ms.data();if((v.t||0)>(META.t||0)){META={names:{...(v.names||{})},hidden:[...(v.hidden||[])],order:[...(v.order||[])],rpm:{...(v.rpm||{})},en:{...(v.en||{})},swap:!!v.swap,t:v.t};lsSet('meta',META)}else if((META.t||0)>(v.t||0))dbSet('meta/prefs',META)}else if(META.t)dbSet('meta/prefs',META)}catch(e){}
   try{const cs=await db.doc(base()+'meta/coll').get();if(cs.exists){const v=cs.data();if((v.t||0)>(COLL.t||0)){COLL=JSON.parse(JSON.stringify(v));lsSet('coll',COLL)}else if((COLL.t||0)>(v.t||0))dbSet('meta/coll',COLL)}else if(COLL.t)dbSet('meta/coll',COLL)}catch(e){}
   for(const l of allLists()){try{const snap=await db.doc(base()+'sets/'+l.id).get();const sv=st(l.id);
     if(snap.exists){const v=snap.data();if((v.t||0)>(sv.t||0)){state[l.id]={done:[...v.done],t:v.t,cues:clone(v.cues),dk:clone(v.dk)};saveLocal(l.id)}else if((sv.t||0)>(v.t||0))push(l.id)}
