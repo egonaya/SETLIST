@@ -122,10 +122,8 @@ li.on .ph{opacity:.3}
 .spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px}
 
 #decks{display:none}
-@media (orientation:landscape) and (max-height:560px){
-  header,main,.toast{display:none!important}
-  #decks{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:max(8px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));gap:8px}
-}
+.land header,.land main,.land .toast{display:none!important}
+.land #decks{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:max(8px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));gap:8px}
 .dtop{display:flex;align-items:center;gap:12px;font-weight:700;font-size:14px}
 .dtop b{font:900 17px Archivo,sans-serif;font-stretch:110%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 .dtop .track{flex:1 1 60px}
@@ -215,7 +213,7 @@ body.compact h1{display:none}
 .tools{flex-wrap:nowrap;position:relative}
 .tools .more{margin-left:auto;font-size:22px;letter-spacing:1px;min-width:52px;justify-content:center}
 .imp{gap:10px;padding:12px}.menu.imp>button{border:1px solid var(--line);border-radius:12px;padding:0 16px;justify-content:center;font-weight:700}
-.menu.imp>label.filebtn{border:1px solid var(--line);border-radius:12px;padding:0 16px;justify-content:center}.imp textarea{width:100%;box-sizing:border-box;background:var(--bg);color:inherit;border:1px dashed var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px;resize:none}
+.imp .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.imp .r2>*{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;justify-content:center;font:700 15px Archivo,sans-serif;background:none;color:var(--ink);display:flex;align-items:center;position:relative;cursor:pointer}.imp .r2 .go{background:var(--red);border-color:var(--red);color:#fff}.imp .ph{font:800 13px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.imp .note:empty{display:none}.imp #exptxt{font-size:12px;color:var(--mut)}.imp textarea{width:100%;box-sizing:border-box;background:var(--bg);color:inherit;border:1px dashed var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px;resize:none}
 .menu{margin:8px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:6px 12px;display:grid}
 .menu[hidden]{display:none}
 .menu>label,.menu>button{display:flex;align-items:center;gap:10px;min-height:48px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:600 16px Archivo,sans-serif;text-align:left;padding:0;cursor:pointer;touch-action:manipulation}
@@ -248,7 +246,7 @@ details.more{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
 details.more summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;color:var(--ink)}
 details.more .collinfo{margin-top:12px}
 footer .off{color:var(--red);font-weight:700}
-@media (orientation:landscape) and (max-height:560px){.nbar,.menu{display:none!important}}
+.land .nbar,.land .menu{display:none!important}
 .next{grid-template-columns:64px minmax(0,1fr) auto}
 .next .nrow{display:flex;align-items:center;gap:6px;margin-top:4px;min-width:0}
 .next .nrow .na{flex:1 1 auto;min-width:0}
@@ -303,7 +301,7 @@ body.big .nx b{font-size:17px}
 <section class="panel" id="manage" hidden aria-labelledby="mh">
 <h3 id="mh">Gestionar listas</h3>
 <ul class="mlist" id="mlist"></ul>
-<div class="acts"><button type="button" id="mexp">Exportar listas</button><label class="filebtn">Importar archivo<input type="file" id="mimp"></label><button type="button" id="mpaste">Importar copiadas</button></div>
+<div class="acts"><button type="button" id="mexp">Exportar listas</button><button type="button" id="mpaste">Importar listas</button></div>
 <div class="acts"><button type="button" id="mrestore" hidden>Recuperar las listas originales borradas</button><button type="button" class="go" id="mclose">Hecho</button></div>
 <div class="status" id="mstatus" role="status" aria-live="polite"></div>
 </section>
@@ -318,8 +316,8 @@ body.big .nx b{font-size:17px}
 <button id="tbbig" class="ic tg" type="button" aria-pressed="false" aria-label="Letra grande" title="Letra grande"><span class="aa">Aa</span></button>
 <button id="more" class="more" type="button" aria-expanded="false" aria-controls="menu" aria-label="Más opciones">⋯</button>
 </div>
-<div class="menu imp" id="imppanel" hidden><textarea id="imptxt" rows="2" placeholder="Toca aquí y pega" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><label class="filebtn">Desde archivo<input type="file" id="impfile"></label></div>
-<div class="menu imp" id="exppanel" hidden><button type="button" id="expcopy">Copiar</button><button type="button" id="expsave">Guardar archivo</button><textarea id="exptxt" rows="3" readonly hidden></textarea></div>
+<div class="menu imp" id="imppanel" hidden><b class="ph">Importar listas</b><textarea id="imptxt" rows="3" placeholder="Mantén pulsado aquí › Pegar" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><div class="r2"><button type="button" id="impgo" class="go">Importar</button><label class="filebtn">Desde archivo<input type="file" id="impfile"></label></div><p class="note" id="impmsg" role="status"></p></div>
+<div class="menu imp" id="exppanel" hidden><b class="ph">Exportar listas</b><div class="r2"><button type="button" id="expcopy" class="go">Copiar</button><button type="button" id="expsave">Guardar archivo</button></div><textarea id="exptxt" rows="3" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Listas exportadas"></textarea><p class="note" id="expmsg" role="status"></p></div>
 <div class="menu" id="menu" hidden>
 <label hidden><input type="checkbox" id="hide"> Ocultar pinchados</label>
 <label hidden><input type="checkbox" id="wake"> Pantalla siempre encendida</label>
@@ -359,7 +357,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 15:47';
+const IS_PWA=true,BUILD_AT='19/12 15:53';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const rpmOf=c=>rpmInfo(c).v;
 const rpmTag=(c,cls)=>{const I=rpmInfo(c),v=I.v,tap=I.k!=='disc';const txt=v==='?'?'¿33/45?':I.k==='prob'?v+'?':v;const lab=I.k==='disc'?'Velocidad según Discogs: '+v:I.k==='user'?'Velocidad fijada por ti: '+v+'. Toca para cambiarla':I.k==='prob'?'Velocidad probable '+v+', sin confirmar. Toca para fijarla':'Velocidad sin confirmar. Toca para fijarla';return `<span class="rpm r${v==='45'||v==='33/45'?'45':v==='33'?'33':'x'}${I.k==='user'?' user':''}${I.k==='prob'?' prob':''}${cls?' '+cls:''}"${tap?` data-rpm="${esc(c)}" role="button"`:''} aria-label="${esc(lab)}">${esc(txt)}</span>`};
@@ -491,6 +489,10 @@ function select(id){cur=id;compact=false;document.body.classList.remove('compact
 $('lsel').addEventListener('click',()=>lmenu($('lmenu').hidden));
 $('lmenu').addEventListener('click',e=>safe(()=>{const b=e.target.closest('button');if(!b)return;lmenu(false);if(b.dataset.add){openGen();return}select(b.dataset.id)}));
 $('more').addEventListener('click',()=>{$('imppanel').hidden=true;$('exppanel').hidden=true;menu($('menu').hidden)});
+function setLand(){let L;const o=screen.orientation&&screen.orientation.type;if(o)L=o.startsWith('landscape');else if(typeof window.orientation==='number')L=Math.abs(window.orientation)===90;else L=innerWidth>innerHeight;
+  const a=document.activeElement,ed=a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/checkbox|file|button/.test(a.type)));
+  document.documentElement.classList.toggle('land',!!L&&innerWidth>innerHeight&&Math.min(innerWidth,innerHeight)<=560&&!ed)}
+for(const ev of['resize','orientationchange','focusin','focusout'])addEventListener(ev,()=>setTimeout(setLand,60));try{screen.orientation&&screen.orientation.addEventListener('change',()=>setTimeout(setLand,60))}catch(e){}setLand();
 document.addEventListener('click',e=>{if(!$('lmenu').hidden&&!e.target.closest('.lrow'))lmenu(false)});
 $('start').addEventListener('change',e=>safe(()=>{const v=e.target.value;if(v)META.start[cur]=v;else delete META.start[cur];saveMeta();render()}));
 let compact=false;addEventListener('scroll',()=>{const y=scrollY;if(!compact&&y>90){compact=true;document.body.classList.add('compact')}else if(compact&&y<8){compact=false;document.body.classList.remove('compact')}},{passive:true});
@@ -505,21 +507,26 @@ $('wake').checked=wantWake();
 $('bigf').checked=!!lsGet('big',false);document.body.classList.toggle('big',$('bigf').checked);
 $('bigf').addEventListener('change',e=>{lsSet('big',e.target.checked);document.body.classList.toggle('big',e.target.checked)});
 $('sendbtn').innerHTML=IS_PWA?IC.imp:IC.exp;$('sendbtn').title=IS_PWA?'Importar':'Exportar';$('sendbtn').setAttribute('aria-label',IS_PWA?'Importar listas exportadas desde Claude':'Exportar listas a la app instalada');
-function impDone(txt){try{doImport(txt);toast($('mstatus').textContent||'Listas importadas',true,2500);$('imppanel').hidden=true}catch(err){toast(/Mis setlists/.test(err&&err.message||'')?'Eso no son listas: en Claude toca «Exportar» y vuelve a pegar':'No se ha podido importar',true,3500)}$('imptxt').value=''}
-$('imptxt').addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text');if(t){e.preventDefault();impDone(t)}});
-$('imptxt').addEventListener('input',e=>{const t=e.target.value.trim();if(t.length>20&&t[0]==='{')impDone(t)});
-$('impfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>impDone(String(rd.result));rd.readAsText(f);e.target.value=''});
-$('sendbtn').addEventListener('click',()=>{if(IS_PWA){const p=$('imppanel');p.hidden=!p.hidden;if(!p.hidden){menu(false);$('imptxt').focus()}return}
-  const p=$('exppanel');p.hidden=!p.hidden;$('exptxt').hidden=true;if(!p.hidden)menu(false)});
-$('expcopy').addEventListener('click',async()=>{const txt=dump(),ta=$('exptxt');ta.value=txt;let ok=false;
-  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
-  if(!ok){ta.hidden=false;ta.focus();ta.select();ta.setSelectionRange(0,txt.length);try{ok=document.execCommand('copy')}catch(e){}}
-  if(ok){ta.hidden=true;$('exppanel').hidden=true;toast('Copiadas. En la app del icono: Importar y pega',true,4000)}
-  else toast('Mantén pulsado el texto, Seleccionar todo y Copiar',true,5000)});
-$('expsave').addEventListener('click',async()=>{const txt=dump(),fn='mis-setlists-'+new Date().toISOString().slice(0,10)+'.json';
-  if(await saveFile(fn,txt)){$('exppanel').hidden=true;toast('Archivo guardado',true,2500);return}
-  try{const f=new File([txt],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mis setlists'});return}}catch(e){if(e&&e.name==='AbortError')return}
-  toast('No se ha podido guardar. Usa Copiar',true,3000)});
+function impDone(txt){const m=$('impmsg');try{doImport(txt);const r=$('mstatus').textContent||'Listas importadas';$('imptxt').value='';$('imppanel').hidden=true;m.textContent='';toast(r,true,3000)}
+  catch(err){m.textContent=err&&err.message&&/^(Eso|Falta)/.test(err.message)?err.message:'No se ha podido importar: '+(err&&err.message||err)}}
+$('imptxt').addEventListener('input',e=>{const t=e.target.value;if(t.length>40&&/^\s*\{/.test(t)&&/\}\s*$/.test(t))impDone(t)});
+$('impgo').addEventListener('click',()=>{const t=$('imptxt').value;if(!t.trim()){$('impmsg').textContent='Primero pega aquí las listas copiadas en la otra app.';$('imptxt').focus();return}impDone(t)});
+$('impfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>impDone(String(rd.result));rd.onerror=()=>{$('impmsg').textContent='No he podido leer el archivo.'};rd.readAsText(f);e.target.value=''});
+function openPanel(which){const ip=$('imppanel'),ep=$('exppanel'),p=which==='imp'?ip:ep,o=which==='imp'?ep:ip;o.hidden=true;menu(false);
+  if(!p.hidden){p.hidden=true;return}p.hidden=false;
+  if(which==='exp'){$('exptxt').value=dump();$('expmsg').textContent=''}else{$('impmsg').textContent=''}
+  p.scrollIntoView({block:'nearest'})}
+$('sendbtn').addEventListener('click',()=>openPanel(IS_PWA?'imp':'exp'));
+$('expcopy').addEventListener('click',()=>{const ta=$('exptxt'),txt=dump();ta.value=txt;const m=$('expmsg');
+  const done=ok=>{if(ok){m.textContent='Copiadas. Abre la otra app › Importar › Pegar.';toast('Listas copiadas',true,2500)}else{ta.focus();ta.setSelectionRange(0,txt.length);m.textContent='Mantén pulsado el texto de abajo › Seleccionar todo › Copiar.'}};
+  let p=null;try{p=navigator.clipboard&&navigator.clipboard.writeText(txt)}catch(e){}
+  if(p)p.then(()=>done(true),()=>done(copyOld(ta,txt)));else done(copyOld(ta,txt))});
+function copyOld(ta,txt){try{ta.removeAttribute('inputmode');ta.focus();ta.setSelectionRange(0,txt.length);const ok=document.execCommand('copy');ta.setAttribute('inputmode','none');ta.blur();return ok}catch(e){return false}}
+$('expsave').addEventListener('click',async()=>{const txt=dump(),fn='mis-setlists-'+localDay()+'.json',m=$('expmsg');
+  if(await saveFile(fn,txt)){m.textContent='Archivo guardado: '+fn;return}
+  if(IS_PWA){try{const f=new File([txt],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mis setlists'});m.textContent='Archivo listo: '+fn;return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();m.textContent='Archivo descargado: '+fn;return}catch(e){}}
+  m.textContent='No se ha podido guardar el archivo. Usa Copiar.'});
 $('wake').addEventListener('change',e=>{lsSet('wake',e.target.checked);if(e.target.checked)wake();else{try{wl&&wl.release()}catch(x){}wl=null;$('wakemsg').textContent=''}});
 document.addEventListener('visibilitychange',wake);document.addEventListener('click',wake);wake();
 /* conexión */
@@ -565,24 +572,24 @@ $('mlist').addEventListener('click',e=>safe(()=>{const b=e.target.closest('butto
 /* ---- Exportar / importar ---- */
 function dump(){const sets={};for(const l of allLists())if(st(l.id).t)sets[l.id]=st(l.id);for(const l of custom)if(l.deleted)sets[l.id]=undefined;
   return JSON.stringify({app:'mis-setlists',v:1,t:Date.now(),lists:custom,meta:META,sets})}
-async function doExport(){const txt=dump(),name='mis-setlists-'+new Date().toISOString().slice(0,10)+'.json';
-  try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mis setlists'});$('mstatus').textContent='Listas exportadas.';return}}catch(e){if(e&&e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(txt);$('mstatus').textContent='Listas copiadas. En la otra app toca «Importar».';return}catch(e){}
-  if(await saveFile(name,txt)){$('mstatus').textContent='Archivo guardado: '+name;return}
-  if(IS_PWA){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('mstatus').textContent='Archivo descargado: '+name;return}catch(e){}}
-  $('mstatus').textContent='No se ha podido exportar.'}
+function localDay(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 async function saveFile(name,txt){if(IS_PWA)return false;try{const dl=await window.claude?.use?.('downloads');if(!dl)return false;await dl.save({filename:name,data:txt});return true}catch(e){return false}}
-function doImport(txt){let d;try{d=JSON.parse(txt)}catch(e){throw new Error('Eso no es un archivo de Mis setlists.')}
-  if(!d||d.app!=='mis-setlists')throw new Error('Eso no es un archivo de Mis setlists.');let n=0,last=null;
+function parseExport(txt){txt=String(txt||'').replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g,' ');const a=txt.indexOf('{'),b=txt.lastIndexOf('}');
+  if(a<0)throw new Error('Eso no son listas de Mis setlists. En la otra app toca Exportar › Copiar y vuelve a pegar.');
+  if(b<a)throw new Error('Falta el final del texto: se ha copiado a medias. Vuelve a copiar en la otra app.');
+  let d;try{d=JSON.parse(txt.slice(a,b+1))}catch(e){throw new Error('Falta parte del texto: se ha copiado a medias. Vuelve a copiar en la otra app.')}
+  if(!d||d.app!=='mis-setlists')throw new Error('Eso no son listas de Mis setlists. En la otra app toca Exportar › Copiar y vuelve a pegar.');return d}
+function doImport(txt){const d=parseExport(txt);let n=0,same=0,last=null;
   for(const r of (d.lists||[])){if(!r||!r.id||!Array.isArray(r.blocks))continue;const i=custom.findIndex(l=>l.id===r.id);
-    if(i<0){custom.push(r);n++;last=r}else if((r.t||0)>(custom[i].t||0)){custom[i]=r;n++;last=r}}
+    if(i<0){custom.push(r);if(!r.deleted){n++;last=r}}else if((r.t||0)>(custom[i].t||0)){custom[i]=r;if(!r.deleted){n++;last=r}}else if(!r.deleted){same++;last=last||custom[i]}}
+  let ns=0;
   saveLists();for(const l of custom)pushList(l);
   if(d.meta&&(d.meta.t||0)>(META.t||0)){META={names:{...(d.meta.names||{})},hidden:[...(d.meta.hidden||[])],order:[...(d.meta.order||[])],start:{...(d.meta.start||{})},rpm:{...(d.meta.rpm||{})},en:{...(d.meta.en||{})},t:d.meta.t};lsSet('meta',META);dbSet('meta/prefs',clone(META))}
-  for(const id in (d.sets||{})){const v=d.sets[id];if(v&&(v.t||0)>(st(id).t||0)){state[id]={done:[...(v.done||[])],t:v.t,cues:clone(v.cues)};saveLocal(id);push(id)}}
-  renderManage();if(last&&!last.deleted)select(last.id);else render();$('mstatus').textContent=n?`Importada${n>1?'s':''} ${n} lista${n>1?'s':''}.`:'Todo estaba ya al día.'}
-$('mexp').addEventListener('click',()=>safe(doExport));
-$('mimp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{doImport(String(rd.result))}catch(err){$('mstatus').textContent=err.message}};rd.readAsText(f);e.target.value=''});
-$('mpaste').addEventListener('click',async()=>{try{doImport(await navigator.clipboard.readText())}catch(err){$('mstatus').textContent=err&&err.message&&!/denied|allowed/i.test(err.message)?err.message:'No puedo leer el portapapeles. Usa «Importar listas».'}});
+  for(const id in (d.sets||{})){const v=d.sets[id];if(v&&(v.t||0)>(st(id).t||0)){state[id]={done:[...(v.done||[])],t:v.t,cues:clone(v.cues)};saveLocal(id);push(id);ns++}}
+  renderManage();renderTabs();if(last&&!last.deleted&&allLists().some(l=>l.id===last.id))select(last.id);else{show(null);render()}
+  $('mstatus').textContent=(n?`Importada${n>1?'s':''} ${n} lista${n>1?'s':''}`:'Ninguna lista nueva')+(same?` · ${same} ya estaba${same>1?'n':''} al día`:'')+(ns?` · marcas de ${ns} lista${ns>1?'s':''}`:'')+'.'}
+$('mexp').addEventListener('click',()=>{show(null);render();openPanel('exp');scrollTo(0,0)});
+$('mpaste').addEventListener('click',()=>{show(null);render();openPanel('imp');scrollTo(0,0)});
 $('mrestore').addEventListener('click',()=>safe(()=>{META.hidden=[];saveMeta();renderManage();renderTabs();$('mstatus').textContent='Listas originales recuperadas.'}));
 
 /* ---- Versión y actualización ---- */
