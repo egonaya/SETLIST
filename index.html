@@ -209,6 +209,7 @@ body.compact h1{display:none}
 .lmenu .add{color:var(--red);border:1px dashed var(--red);margin-bottom:6px;justify-content:center}
 .tools{flex-wrap:nowrap;position:relative}
 .tools .more{margin-left:auto;font-size:22px;letter-spacing:1px;min-width:52px;justify-content:center}
+.imp{gap:10px;padding:12px}.menu.imp>label.filebtn{border:1px solid var(--line);border-radius:12px;padding:0 16px;justify-content:center}.imp textarea{width:100%;box-sizing:border-box;background:var(--bg);color:inherit;border:1px dashed var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px;resize:none}
 .menu{margin:8px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:6px 12px;display:grid}
 .menu[hidden]{display:none}
 .menu>label,.menu>button{display:flex;align-items:center;gap:10px;min-height:48px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:600 16px Archivo,sans-serif;text-align:left;padding:0;cursor:pointer;touch-action:manipulation}
@@ -306,6 +307,7 @@ body.big .nx b{font-size:17px}
 <button id="sendbtn" type="button"></button>
 <button id="more" class="more" type="button" aria-expanded="false" aria-controls="menu" aria-label="Más opciones">⋯</button>
 </div>
+<div class="menu imp" id="imppanel" hidden><textarea id="imptxt" rows="2" placeholder="Toca aquí y pega" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><label class="filebtn">Desde archivo<input type="file" id="impfile" accept=".json,application/json,text/plain"></label></div>
 <div class="menu" id="menu" hidden>
 <label><input type="checkbox" id="hide"> Ocultar pinchados</label>
 <label><input type="checkbox" id="wake"> Pantalla siempre encendida</label>
@@ -344,7 +346,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 13:10';
+const IS_PWA=true,BUILD_AT='19/12 13:22';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const rpmOf=c=>rpmInfo(c).v;
 const rpmTag=(c,cls)=>{const I=rpmInfo(c),v=I.v,tap=I.k!=='disc';const txt=v==='?'?'¿33/45?':I.k==='prob'?v+'?':v;const lab=I.k==='disc'?'Velocidad según Discogs: '+v:I.k==='user'?'Velocidad fijada por ti: '+v+'. Toca para cambiarla':I.k==='prob'?'Velocidad probable '+v+', sin confirmar. Toca para fijarla':'Velocidad sin confirmar. Toca para fijarla';return `<span class="rpm r${v==='45'||v==='33/45'?'45':v==='33'?'33':'x'}${I.k==='user'?' user':''}${I.k==='prob'?' prob':''}${cls?' '+cls:''}"${tap?` data-rpm="${esc(c)}" role="button"`:''} aria-label="${esc(lab)}">${esc(txt)}</span>`};
@@ -470,7 +472,7 @@ function select(id){cur=id;compact=false;document.body.classList.remove('compact
 
 $('lsel').addEventListener('click',()=>lmenu($('lmenu').hidden));
 $('lmenu').addEventListener('click',e=>safe(()=>{const b=e.target.closest('button');if(!b)return;lmenu(false);if(b.dataset.add){openGen();return}select(b.dataset.id)}));
-$('more').addEventListener('click',()=>menu($('menu').hidden));
+$('more').addEventListener('click',()=>{$('imppanel').hidden=true;menu($('menu').hidden)});
 document.addEventListener('click',e=>{if(!$('lmenu').hidden&&!e.target.closest('.lrow'))lmenu(false)});
 $('start').addEventListener('change',e=>safe(()=>{const v=e.target.value;if(v)META.start[cur]=v;else delete META.start[cur];saveMeta();render()}));
 let compact=false;addEventListener('scroll',()=>{const y=scrollY;if(!compact&&y>90){compact=true;document.body.classList.add('compact')}else if(compact&&y<8){compact=false;document.body.classList.remove('compact')}},{passive:true});
@@ -485,7 +487,11 @@ $('wake').checked=wantWake();
 $('bigf').checked=!!lsGet('big',false);document.body.classList.toggle('big',$('bigf').checked);
 $('bigf').addEventListener('change',e=>{lsSet('big',e.target.checked);document.body.classList.toggle('big',e.target.checked)});
 $('sendbtn').textContent=IS_PWA?'Importar':'Exportar';$('sendbtn').setAttribute('aria-label',IS_PWA?'Importar listas exportadas desde Claude':'Exportar listas a la app instalada');
-$('sendbtn').addEventListener('click',async()=>{if(IS_PWA){try{doImport(await navigator.clipboard.readText());toast($('mstatus').textContent||'Listas importadas',true,2500)}catch(err){toast(err&&err.message&&/Mis setlists/.test(err.message)?'En el portapapeles no hay listas: en Claude toca «Exportar»':'No puedo leer el portapapeles. Usa Gestionar listas › Importar',true,3500)}return}
+function impDone(txt){try{doImport(txt);toast($('mstatus').textContent||'Listas importadas',true,2500);$('imppanel').hidden=true}catch(err){toast(/Mis setlists/.test(err&&err.message||'')?'Eso no son listas: en Claude toca «Exportar» y vuelve a pegar':'No se ha podido importar',true,3500)}$('imptxt').value=''}
+$('imptxt').addEventListener('paste',e=>{const t=e.clipboardData&&e.clipboardData.getData('text');if(t){e.preventDefault();impDone(t)}});
+$('imptxt').addEventListener('input',e=>{const t=e.target.value.trim();if(t.length>20&&t[0]==='{')impDone(t)});
+$('impfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>impDone(String(rd.result));rd.readAsText(f);e.target.value=''});
+$('sendbtn').addEventListener('click',async()=>{if(IS_PWA){const p=$('imppanel');p.hidden=!p.hidden;if(!p.hidden){menu(false);$('imptxt').focus()}return}
   const txt=dump();try{await navigator.clipboard.writeText(txt);toast('Listas copiadas. Abre la app instalada y toca «Importar»',true,3500);return}catch(e){}
   try{const f=new File([txt],'mis-setlists.json',{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mis setlists'});return}}catch(e){if(e&&e.name==='AbortError')return}
   if(await saveFile('mis-setlists.json',txt)){toast('Archivo guardado. En la app instalada: Gestionar listas › Importar listas',true,4000);return}
@@ -546,7 +552,7 @@ function doImport(txt){let d;try{d=JSON.parse(txt)}catch(e){throw new Error('Eso
   saveLists();for(const l of custom)pushList(l);
   if(d.meta&&(d.meta.t||0)>(META.t||0)){META={names:{...(d.meta.names||{})},hidden:[...(d.meta.hidden||[])],order:[...(d.meta.order||[])],start:{...(d.meta.start||{})},rpm:{...(d.meta.rpm||{})},en:{...(d.meta.en||{})},t:d.meta.t};lsSet('meta',META);dbSet('meta/prefs',clone(META))}
   for(const id in (d.sets||{})){const v=d.sets[id];if(v&&(v.t||0)>(st(id).t||0)){state[id]={done:[...(v.done||[])],t:v.t,cues:clone(v.cues)};saveLocal(id);push(id)}}
-  renderManage();render();$('mstatus').textContent=n?`Importadas ${n} listas.`:'Todo estaba ya al día.'}
+  renderManage();render();$('mstatus').textContent=n?`Importada${n>1?'s':''} ${n} lista${n>1?'s':''}.`:'Todo estaba ya al día.'}
 $('mexp').addEventListener('click',()=>safe(doExport));
 $('mimp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{doImport(String(rd.result))}catch(err){$('mstatus').textContent=err.message}};rd.readAsText(f);e.target.value=''});
 $('mpaste').addEventListener('click',async()=>{try{doImport(await navigator.clipboard.readText())}catch(err){$('mstatus').textContent=err&&err.message&&!/denied|allowed/i.test(err.message)?err.message:'No puedo leer el portapapeles. Usa «Importar listas».'}});
