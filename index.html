@@ -362,7 +362,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 20:42',APP_VER='5.6';
+const IS_PWA=true,BUILD_AT='19/12 21:45',APP_VER='5.7';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const VN=v=>String(v||'').toLowerCase().replace(/&/g,'and').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(r[j]+1,q[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=q}return r[b.length]}
@@ -580,7 +580,7 @@ $('boxbtn').addEventListener('click',()=>safe(()=>{boxView=!boxView;render()}));
 let armed=null;
 function renderManage(){
   const ls=allLists();
-  $('mlist').innerHTML=ls.map((l,i)=>`<li data-id="${esc(l.id)}"><input type="text" value="${esc(l.name)}" aria-label="Nombre de la lista" data-act="name"><span class="mmeta">${nDiscs(l)} ${nDiscs(l)===1?'disco':'discos'} · ${l.blocks.reduce((a,b)=>a+b.tracks.length,0)} temas</span><div class="mbtns"><button type="button" data-act="up" ${i?'':'disabled'} aria-label="Subir">↑</button><button type="button" data-act="down" ${i<ls.length-1?'':'disabled'} aria-label="Bajar">↓</button><button type="button" data-act="dup">Duplicar</button><button type="button" class="danger" data-act="del" ${ls.length>1?'':'disabled'}>${armed===l.id?'¿Seguro? Toca otra vez':'Borrar'}</button></div></li>`).join('');
+  $('mlist').innerHTML=ls.map((l,i)=>`<li data-id="${esc(l.id)}"><input type="text" value="${esc(l.name)}" aria-label="Nombre de la lista" data-act="name"><span class="mmeta">${nDiscs(l)} ${nDiscs(l)===1?'disco':'discos'} · ${l.blocks.reduce((a,b)=>a+b.tracks.length,0)} temas</span><div class="mbtns"><button type="button" data-act="up" ${i?'':'disabled'} aria-label="Subir">↑</button><button type="button" data-act="down" ${i<ls.length-1?'':'disabled'} aria-label="Bajar">↓</button><button type="button" data-act="dup">Duplicar</button><button type="button" data-act="regen">Regenerar</button><button type="button" class="danger" data-act="del" ${ls.length>1?'':'disabled'}>${armed===l.id?'¿Seguro? Toca otra vez':'Borrar'}</button></div></li>`).join('');
   $('mrestore').hidden=!META.hidden.length;
 }
 function renameList(id,v){v=v.trim();if(!v)return;const c=custom.find(l=>l.id===id);
@@ -596,6 +596,7 @@ $('mlist').addEventListener('click',e=>safe(()=>{const b=e.target.closest('butto
   if(act==='up'||act==='down'){const o=ls.map(x=>x.id),j=act==='up'?i-1:i+1;[o[i],o[j]]=[o[j],o[i]];META.order=o;saveMeta();renderManage();renderTabs();return}
   if(act==='dup'){const c={id:'u'+Date.now().toString(36),name:'Copia de '+l.name,blocks:JSON.parse(JSON.stringify(l.blocks)),prompt:l.prompt||'',created:Date.now(),t:Date.now()};
     custom.push(c);saveLists();pushList(c);const o=allLists().map(x=>x.id).filter(x=>x!==c.id);o.splice(i+1,0,c.id);META.order=o;saveMeta();renderManage();renderTabs();$('mstatus').textContent='Copia creada: '+c.name;return}
+  if(act==='regen'){const c=regenList(l);custom.push(c);saveLists();pushList(c);const o=allLists().map(x=>x.id).filter(x=>x!==c.id);o.splice(i+1,0,c.id);META.order=o;saveMeta();renderManage();renderTabs();$('mstatus').textContent='Lista nueva: '+c.name+' · '+c.blocks.reduce((a,b)=>a+b.tracks.length,0)+' temas de los mismos '+nDiscs(c)+' discos';return}
   if(act==='del'){if(armed!==id){armed=id;renderManage();return}armed=null;
     const c=custom.find(x=>x.id===id);if(c){c.deleted=true;c.t=Date.now();c.blocks=[];saveLists();pushList(c)}else{META.hidden.push(id);saveMeta()}
     if(cur===id)cur=(allLists()[0]||BUILT[0]).id;renderManage();renderTabs();$('mstatus').textContent='Lista borrada: '+l.name}
@@ -665,12 +666,27 @@ addEventListener('online',genMode);addEventListener('offline',genMode);
 function openGen(){collInfo();genMode();$('gstatus').textContent='';$('gstatus').className='status';show('gen');if(!$('gprompt').hidden)$('gprompt').focus()}
 $('gcancel').addEventListener('click',()=>{if(ctl)ctl.abort();show(null)});
 const isSingle=f=>/(^|,\s*)(7"|Single|EP)\b|7"/i.test(f)&&!/LP/.test(f);
+const artK=a=>{const x=String(a||'').toLowerCase().replace(/^(the|los|las|el|la)\s+/,'').replace(/[^a-z0-9]+/g,'');return /^various|^varios/.test(x)?'':x};
+const clash=(x,y)=>x.c===y.c||(artK(x.a)&&artK(x.a)===artK(y.a));
 function fixConsecutive(tr){
-  for(let i=1;i<tr.length;i++){if(tr[i].c!==tr[i-1].c)continue;
-    let j=i+1;while(j<tr.length&&(tr[j].c===tr[i-1].c||(i+1<tr.length&&j!==i+1&&false)))j++;
+  for(let i=1;i<tr.length;i++){if(!clash(tr[i],tr[i-1]))continue;
+    let j=i+1;while(j<tr.length&&(clash(tr[j],tr[i-1])||clash(tr[j],tr[i])))j++;
     if(j<tr.length){const x=tr[j];tr.splice(j,1);tr.splice(i,0,x)}else{tr.splice(i,1);i--}}
-  for(let i=1;i<tr.length;i++)if(tr[i].c===tr[i-1].c){tr.splice(i,1);i--}
+  for(let i=1;i<tr.length;i++)if(clash(tr[i],tr[i-1])){tr.splice(i,1);i--}
   return tr}
+function regenList(l){
+  const all=l.blocks.flatMap(b=>b.tracks),M=byId(),k={},info={};
+  for(const t of all){k[t.c]=(k[t.c]||0)+1;info[t.c]=info[t.c]||{a:t.a,d:t.d,own:[]};info[t.c].own.push([t.p,t.t])}
+  let pool=[];
+  for(const c in k){const tk=TRK[c]&&(TRK[c].tr||[]).length?TRK[c].tr:info[c].own,r=M[c];
+    const pick=tk.slice().sort(()=>Math.random()-.5).slice(0,k[c]);
+    for(const x of pick)pool.push({c,a:r?r[1]:info[c].a,d:r?r[2]:info[c].d,t:x[1],p:x[0],o:''})}
+  let best=null;for(let n=0;n<40;n++){const tr=fixConsecutive(pool.slice().sort(()=>Math.random()-.5));if(!best||tr.length>best.length)best=tr;if(best.length===pool.length)break}
+  best.forEach((t,i)=>t.n=i+1);
+  const bl=[];let q=0;for(const b of l.blocks){const ch=best.slice(q,q+b.tracks.length);q+=b.tracks.length;if(ch.length)bl.push({name:b.name,time:'',desc:b.desc||'',tracks:ch})}
+  if(q<best.length&&bl.length)bl[bl.length-1].tracks.push(...best.slice(q));
+  const base=String(l.name).replace(/\s+\(\d+\)$/,'');let nn=2;const names=new Set(allLists().map(x=>x.name));while(names.has(base+' ('+nn+')'))nn++;
+  return {id:'u'+Date.now().toString(36),name:base+' ('+nn+')',blocks:bl,prompt:'Regenerada de '+l.name,created:Date.now(),t:Date.now()}}
 $('gogen').addEventListener('click',async()=>{
   if(busy)return;const s=$('gstatus');s.className='status';
   const req=$('gprompt').hidden?'':$('gprompt').value.trim(),sty=picked('styles'),ene=picked('energy');
