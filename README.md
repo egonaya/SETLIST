@@ -22,6 +22,6 @@ Para recibir una versión nueva, abre la app con cobertura y ciérrala y vuelve 
 
 ## Pasar listas desde Claude
 
-En la versión de Claude, pulsa «Enviar» (o Gestionar listas › Exportar). Aquí, pulsa «Pegar» (o Gestionar listas › Importar).
+En la versión de Claude, pulsa «Exportar». Aquí, pulsa «Importar».
 
 Las marcas y las listas se guardan en el iPhone.

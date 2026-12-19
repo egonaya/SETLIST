@@ -294,7 +294,7 @@ body.big .nx b{font-size:17px}
 <section class="panel" id="manage" hidden aria-labelledby="mh">
 <h3 id="mh">Gestionar listas</h3>
 <ul class="mlist" id="mlist"></ul>
-<div class="acts"><button type="button" id="mexp">Exportar listas</button><label class="filebtn">Importar listas<input type="file" id="mimp" accept=".json,application/json,text/plain"></label><button type="button" id="mpaste">Pegar listas</button></div>
+<div class="acts"><button type="button" id="mexp">Exportar listas</button><label class="filebtn">Importar archivo<input type="file" id="mimp" accept=".json,application/json,text/plain"></label><button type="button" id="mpaste">Importar copiadas</button></div>
 <div class="acts"><button type="button" id="mrestore" hidden>Recuperar las listas originales borradas</button><button type="button" class="go" id="mclose">Hecho</button></div>
 <div class="status" id="mstatus" role="status" aria-live="polite"></div>
 </section>
@@ -344,7 +344,7 @@ let custom=lsGet('lists',[]).filter(l=>l&&l.id&&Array.isArray(l.blocks));
 let COLL=lsGet('coll',null)||{rows:JSON.parse($('coll').textContent),name:'Exportación de Discogs del 18/12/2026',t:0};
 const RPM=JSON.parse($('rpm').textContent);
 const TRK=JSON.parse($('tracks').textContent);
-const IS_PWA=true,BUILD_AT='19/12 13:06';
+const IS_PWA=true,BUILD_AT='19/12 13:10';
 const rpmInfo=c=>{if(META.rpm&&META.rpm[c])return {v:META.rpm[c],k:'user'};if(RPM[c])return {v:RPM[c],k:'disc'};const r=COLL.rows.find(x=>x[0]===c);const f=r?String(r[3]):'';if(/LP\b/.test(f))return {v:'33',k:'prob'};if(/^7"/.test(f)&&!/EP/.test(f))return {v:'45',k:'prob'};return {v:'?',k:'none'}};
 const rpmOf=c=>rpmInfo(c).v;
 const rpmTag=(c,cls)=>{const I=rpmInfo(c),v=I.v,tap=I.k!=='disc';const txt=v==='?'?'¿33/45?':I.k==='prob'?v+'?':v;const lab=I.k==='disc'?'Velocidad según Discogs: '+v:I.k==='user'?'Velocidad fijada por ti: '+v+'. Toca para cambiarla':I.k==='prob'?'Velocidad probable '+v+', sin confirmar. Toca para fijarla':'Velocidad sin confirmar. Toca para fijarla';return `<span class="rpm r${v==='45'||v==='33/45'?'45':v==='33'?'33':'x'}${I.k==='user'?' user':''}${I.k==='prob'?' prob':''}${cls?' '+cls:''}"${tap?` data-rpm="${esc(c)}" role="button"`:''} aria-label="${esc(lab)}">${esc(txt)}</span>`};
@@ -484,9 +484,9 @@ async function wake(){if(!wantWake()||document.hidden)return;if(wl&&!wl.released
 $('wake').checked=wantWake();
 $('bigf').checked=!!lsGet('big',false);document.body.classList.toggle('big',$('bigf').checked);
 $('bigf').addEventListener('change',e=>{lsSet('big',e.target.checked);document.body.classList.toggle('big',e.target.checked)});
-$('sendbtn').textContent=IS_PWA?'Pegar':'Enviar';$('sendbtn').setAttribute('aria-label',IS_PWA?'Pegar listas copiadas desde Claude':'Enviar listas a la app instalada');
-$('sendbtn').addEventListener('click',async()=>{if(IS_PWA){try{doImport(await navigator.clipboard.readText());toast($('mstatus').textContent||'Listas pegadas',true,2500)}catch(err){toast(err&&err.message&&/Mis setlists/.test(err.message)?'En el portapapeles no hay listas: en Claude toca «Enviar»':'No puedo leer el portapapeles. Usa Gestionar listas › Importar',true,3500)}return}
-  const txt=dump();try{await navigator.clipboard.writeText(txt);toast('Listas copiadas. Abre la app instalada y toca «Pegar»',true,3500);return}catch(e){}
+$('sendbtn').textContent=IS_PWA?'Importar':'Exportar';$('sendbtn').setAttribute('aria-label',IS_PWA?'Importar listas exportadas desde Claude':'Exportar listas a la app instalada');
+$('sendbtn').addEventListener('click',async()=>{if(IS_PWA){try{doImport(await navigator.clipboard.readText());toast($('mstatus').textContent||'Listas importadas',true,2500)}catch(err){toast(err&&err.message&&/Mis setlists/.test(err.message)?'En el portapapeles no hay listas: en Claude toca «Exportar»':'No puedo leer el portapapeles. Usa Gestionar listas › Importar',true,3500)}return}
+  const txt=dump();try{await navigator.clipboard.writeText(txt);toast('Listas copiadas. Abre la app instalada y toca «Importar»',true,3500);return}catch(e){}
   try{const f=new File([txt],'mis-setlists.json',{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mis setlists'});return}}catch(e){if(e&&e.name==='AbortError')return}
   if(await saveFile('mis-setlists.json',txt)){toast('Archivo guardado. En la app instalada: Gestionar listas › Importar listas',true,4000);return}
   toast('No puedo copiar desde aquí. Usa Gestionar listas › Exportar',true,3500)});
@@ -534,7 +534,7 @@ function dump(){const sets={};for(const l of allLists())if(st(l.id).t)sets[l.id]
   return JSON.stringify({app:'mis-setlists',v:1,t:Date.now(),lists:custom,meta:META,sets})}
 async function doExport(){const txt=dump(),name='mis-setlists-'+new Date().toISOString().slice(0,10)+'.json';
   try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mis setlists'});$('mstatus').textContent='Listas exportadas.';return}}catch(e){if(e&&e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(txt);$('mstatus').textContent='Listas copiadas. En la otra app: Gestionar listas › Pegar listas.';return}catch(e){}
+  try{await navigator.clipboard.writeText(txt);$('mstatus').textContent='Listas copiadas. En la otra app toca «Importar».';return}catch(e){}
   if(await saveFile(name,txt)){$('mstatus').textContent='Archivo guardado: '+name;return}
   if(IS_PWA){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('mstatus').textContent='Archivo descargado: '+name;return}catch(e){}}
   $('mstatus').textContent='No se ha podido exportar.'}
